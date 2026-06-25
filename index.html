@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>不動産管理システム PRO</title>
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root{
+  --ink:#1A1F2E;
+  --ink2:#4A5568;
+  --ink3:#8896A8;
+  --surface:#F7F8FA;
+  --surface2:#EEF1F6;
+  --border:#DDE3EC;
+  --white:#FFFFFF;
+  --accent:#1A56DB;
+  --accent2:#E8EFFD;
+  --orange:#D97706;
+  --orange2:#FEF3C7;
+  --green:#059669;
+  --green2:#D1FAE5;
+  --red:#DC2626;
+  --red2:#FEE2E2;
+  --sidebar-w:220px;
+  --font:'Hiragino Sans','Yu Gothic',system-ui,sans-serif;
+  --mono:'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--surface);color:var(--ink);height:100vh;overflow:hidden;display:flex;}
+
+/* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--ink);
+  display:flex;flex-direction:column;
+  height:100vh;position:relative;z-index:10;
+}
+.sb-logo{
+  padding:20px 18px 16px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sb-logo-mark{
+  font-size:11px;font-weight:700;letter-spacing:2px;
+  color:rgba(255,255,255,.4);margin-bottom:4px;
+}
+.sb-logo-name{
+  font-size:15px;font-weight:800;color:#fff;letter-spacing:.5px;
+}
+.sb-nav{flex:1;padding:12px 0;overflow-y:auto;}
+.sb-section{
+  font-size:10px;font-weight:700;letter-spacing:1.5px;
+  color:rgba(255,255,255,.3);padding:16px 18px 6px;
+}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 18px;cursor:pointer;
+  font-size:13px;font-weight:600;color:rgba(255,255,255,.65);
+  transition:all .15s;border-left:3px solid transparent;
+  white-space:nowrap;
+}
+.sb-item:hover{background:rgba(255,255,255,.05);color:#fff;}
+.sb-item.active{
+  background:rgba(26,86,219,.25);color:#fff;
+  border-left-color:var(--accent);
+}
+.sb-item .si{font-size:16px;width:20px;text-align:center;}
+.sb-badge{
+  margin-left:auto;background:var(--orange);color:#fff;
+  font-size:10px;font-weight:800;border-radius:10px;
+  padding:1px 7px;min-width:20px;text-align:center;
+}
+.sb-badge.blue{background:var(--accent);}
+.sb-bottom{
+  padding:12px 18px;border-top:1px solid rgba(255,255,255,.08);
+}
+.sb-user{
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;flex-shrink:0;
+}
+.sb-user-info{min-width:0;}
+.sb-user-name{font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-user-role{font-size:10px;color:rgba(255,255,255,.4);}
+
+/* ══════════════════════════════════════════
+   MAIN AREA
+══════════════════════════════════════════ */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;}
+
+/* Topbar */
+#topbar{
+  height:54px;background:var(--white);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+  flex-shrink:0;
+}
+.tb-page-title{font-size:16px;font-weight:800;color:var(--ink);flex:1;}
+.tb-search{
+  position:relative;
+}
+.tb-search input{
+  width:260px;padding:7px 12px 7px 34px;
+  border:1px solid var(--border);border-radius:8px;
+  font-family:var(--font);font-size:13px;color:var(--ink);
+  background:var(--surface);outline:none;
+  transition:border-color .15s;
+}
+.tb-search input:focus{border-color:var(--accent);}
+.tb-search-icon{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  color:var(--ink3);font-size:14px;pointer-events:none;
+}
+.tb-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:8px;border:none;
+  font-family:var(--font);font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .15s;
+}
+.tb-btn-primary{background:var(--accent);color:#fff;}
+.tb-btn-primary:hover{background:#1649c0;}
+.tb-btn-secondary{background:var(--surface2);color:var(--ink2);border:1px solid var(--border);}
+.tb-btn-secondary:hover{background:var(--border);}
+
+/* Content area */
+#content{flex:1;overflow-y:auto;padding:24px;}
+
+/* ══════════════════════════════════════════
+   PAGES
+══════════════════════════════════════════ */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ══════════════════════════════════════════
+   CARDS / GRID
+══════════════════════════════════════════ */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px;}
+.card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:20px;}
+.card-sm{padding:14px 16px;}
+.stat-card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:18px 20px;}
+.stat-label{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.5px;margin-bottom:6px;text-transform:uppercase;}
+.stat-value{font-size:28px;font-weight:800;color:var(--ink);line-height:1;}
+.stat-sub{font-size:11px;color:var(--ink3);margin-top:4px;}
+.stat-icon{font-size:24px;float:right;margin-top:-4px;}
+
+/* ══════════════════════════════════════════
+   TABLE
+══════════════════════════════════════════ */
+.table-wrap{background:var(--white);border-radius:12px;border:1px solid var(--border);overflow:hidden;}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{
+  background:var(--surface);padding:10px 14px;
+  text-align:left;font-size:11px;font-weight:700;
+  color:var(--ink3);letter-spacing:.5px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+.tbl td{
+  padding:11px 14px;border-bottom:1px solid var(--border);
+  color:var(--ink2);vertical-align:middle;
+}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--surface);}
+.tbl .td-name{font-weight:700;color:var(--ink);}
+.tbl .td-price{font-weight:800;color:var(--orange);white-space:nowrap;}
+
+/* ══════════════════════════════════════════
+   BADGES / TAGS
+══════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;}
+.badge-green{background:var(--green2);color:var(--green);}
+.badge-orange{background:var(--orange2);color:var(--orange);}
+.badge-blue{background:var(--accent2);color:var(--accent);}
+.badge-red{background:var(--red2);color:var(--red);}
+.badge-gray{background:var(--surface2);color:var(--ink3);}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--surface2);color:var(--ink3);margin:1px;}
+
+/* ══════════════════════════════════════════
+   TODO LIST
+══════════════════════════════════════════ */
+.todo-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.todo-item:last-child{border-bottom:none;}
+.todo-check{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--border);flex-shrink:0;
+  cursor:pointer;margin-top:1px;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.todo-item.done .todo-check{background:var(--green);border-color:var(--green);}
+.todo-item.done .todo-check::after{content:"✓";color:#fff;font-size:11px;font-weight:800;}
+.todo-item.done .todo-body{opacity:.5;}
+.todo-body{flex:1;min-width:0;}
+.todo-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.todo-item.done .todo-title{text-decoration:line-through;}
+.todo-meta{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--ink3);}
+.todo-urgent{border-left:3px solid var(--red);}
+.todo-today{border-left:3px solid var(--orange);}
+.todo-normal{border-left:3px solid var(--border);}
+.todo-section-header{
+  font-size:11px;font-weight:700;letter-spacing:1px;
+  color:var(--ink3);text-transform:uppercase;padding:12px 0 6px;
+}
+
+/* ══════════════════════════════════════════
+   FORM
+══════════════════════════════════════════ */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.form-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.form-full{grid-column:1/-1;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.5px;text-transform:uppercase;}
+.fg input,.fg select,.fg textarea{
+  padding:8px 12px;border:1px solid var(--border);border-radius:8px;
+  font-family:var(--font);font-size:13px;color:var(--ink);
+  background:var(--white);outline:none;transition:border-color .15s;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,86,219,.1);}
+.fg textarea{resize:vertical;min-height:80px;}
+.chip-group{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{
+  padding:4px 10px;border-radius:6px;border:1px solid var(--border);
+  background:var(--white);font-family:var(--font);font-size:12px;
+  font-weight:600;cursor:pointer;color:var(--ink3);transition:all .15s;
+}
+.chip.sel{border-color:var(--accent);background:var(--accent2);color:var(--accent);}
+.section-title{font-size:13px;font-weight:800;color:var(--ink);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.section-title:first-child{margin-top:0;}
+
+/* ══════════════════════════════════════════
+   MODAL / DRAWER
+══════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.4);
+  z-index:100;display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(2px);
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--white);border-radius:14px;
+  width:860px;max-width:95vw;max-height:90vh;
+  overflow-y:auto;padding:28px 32px;
+  box-shadow:0 20px 60px rgba(0,0,0,.2);
+}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-size:18px;font-weight:800;color:var(--ink);}
+.modal-close{background:none;border:none;font-size:20px;color:var(--ink3);cursor:pointer;}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 18px;border-radius:8px;border:none;
+  font-family:var(--font);font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .15s;
+}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#1649c0;}
+.btn-secondary{background:var(--surface2);color:var(--ink2);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--border);}
+.btn-danger{background:var(--red2);color:var(--red);border:1px solid #FCA5A5;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+
+/* ══════════════════════════════════════════
+   MAP AREA
+══════════════════════════════════════════ */
+#map-container{
+  position:relative;width:100%;height:500px;
+  border-radius:12px;overflow:hidden;border:1px solid var(--border);
+  background:#E8ECF0;
+}
+#map-frame{width:100%;height:100%;border:none;}
+.map-prop-card{
+  position:absolute;top:16px;left:16px;
+  background:var(--white);border-radius:10px;
+  box-shadow:0 4px 20px rgba(0,0,0,.15);
+  width:280px;z-index:5;overflow:hidden;
+}
+.map-prop-img{
+  height:100px;background:linear-gradient(135deg,#1A56DB,#0E399C);
+  display:flex;align-items:center;justify-content:center;font-size:36px;
+  position:relative;
+}
+.map-prop-body{padding:12px 14px;}
+.map-prop-name{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:4px;}
+.map-prop-price{font-size:20px;font-weight:800;color:var(--orange);margin-bottom:8px;}
+.map-prop-row{display:flex;gap:8px;font-size:11px;color:var(--ink3);flex-wrap:wrap;}
+.map-prop-tag{background:var(--surface2);border-radius:4px;padding:1px 6px;font-size:11px;}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;
+  opacity:0;transition:opacity .3s;z-index:999;pointer-events:none;
+}
+#toast.show{opacity:1;}
+
+/* ══════════════════════════════════════════
+   PROPERTY SHEET (PDF style)
+══════════════════════════════════════════ */
+.prop-sheet{
+  background:#fff;border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;
+}
+.prop-sheet-header{
+  background:var(--ink);color:#fff;
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+}
+.prop-sheet-type{font-size:11px;font-weight:700;letter-spacing:2px;opacity:.6;margin-bottom:4px;}
+.prop-sheet-name{font-size:20px;font-weight:800;}
+.prop-sheet-price-block{text-align:right;}
+.prop-sheet-price-label{font-size:10px;opacity:.6;margin-bottom:2px;}
+.prop-sheet-price{font-size:26px;font-weight:800;color:#FCD34D;}
+.prop-sheet-body{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.prop-sheet-col{padding:20px;}
+.prop-sheet-col:first-child{border-right:1px solid var(--border);}
+.prop-info-row{display:flex;padding:6px 0;border-bottom:1px solid var(--surface);}
+.prop-info-label{width:120px;font-size:12px;font-weight:700;color:var(--ink3);flex-shrink:0;}
+.prop-info-value{font-size:12px;color:var(--ink);font-weight:600;}
+.prop-sheet-map{height:220px;background:var(--surface2);border-top:1px solid var(--border);position:relative;overflow:hidden;}
+.prop-sheet-map iframe{width:100%;height:100%;border:none;}
+.prop-sheet-footer{
+  background:var(--surface);padding:12px 20px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;color:var(--ink3);
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE UTILITIES
+══════════════════════════════════════════ */
+.flex{display:flex;align-items:center;}
+.flex-between{display:flex;align-items:center;justify-content:space-between;}
+.gap-8{gap:8px;} .gap-12{gap:12px;} .gap-16{gap:16px;}
+.mb-8{margin-bottom:8px;} .mb-16{margin-bottom:16px;} .mb-24{margin-bottom:24px;}
+.text-sm{font-size:12px;} .text-xs{font-size:11px;}
+.text-muted{color:var(--ink3);}
+.fw-bold{font-weight:700;} .fw-black{font-weight:800;}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">REALESTATE</div>
+    <div class="sb-logo-name">不動産管理 PRO</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">メニュー</div>
+    <div class="sb-item active" onclick="showPage('dashboard')"><span class="si">📊</span>ダッシュボード</div>
+    <div class="sb-item" onclick="showPage('todo')"><span class="si">✅</span>TODOリスト<span class="sb-badge" id="sb-todo-cnt">0</span></div>
+
+    <div class="sb-section">物件</div>
+    <div class="sb-item" onclick="showPage('props-tenant')"><span class="si">🏬</span>テナント物件</div>
+    <div class="sb-item" onclick="showPage('props-sale')"><span class="si">🏠</span>売買物件</div>
+    <div class="sb-item" onclick="showPage('prop-new')"><span class="si">➕</span>物件登録</div>
+
+    <div class="sb-section">顧客</div>
+    <div class="sb-item" onclick="showPage('custs')"><span class="si">👥</span>顧客一覧</div>
+    <div class="sb-item" onclick="showPage('cust-new')"><span class="si">➕</span>顧客登録</div>
+    <div class="sb-item" onclick="showPage('matching')"><span class="si">🎯</span>マッチング</div>
+
+    <div class="sb-section">AI</div>
+    <div class="sb-item" onclick="showPage('ai-doc')"><span class="si">✨</span>物件資料AI</div>
+    <div class="sb-item" onclick="showPage('ai-contract')"><span class="si">📝</span>契約書AI</div>
+
+    <div class="sb-section">設定</div>
+    <div class="sb-item" onclick="showPage('settings')"><span class="si">⚙️</span>設定</div>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-avatar">山</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name" id="sb-user-name">山田 太郎</div>
+        <div class="sb-user-role">宅建士</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+  <div id="topbar">
+    <div class="tb-page-title" id="tb-title">ダッシュボード</div>
+    <div class="tb-search">
+      <span class="tb-search-icon">🔍</span>
+      <input placeholder="物件名・顧客名・住所で検索..." id="global-search" oninput="globalSearch(this.value)"/>
+    </div>
+    <button class="tb-btn tb-btn-secondary" onclick="showPage('prop-new')">＋ 物件登録</button>
+    <button class="tb-btn tb-btn-primary" onclick="showPage('cust-new')">＋ 顧客登録</button>
+  </div>
+  <div id="content">
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">登録物件数</div><div class="stat-value" id="stat-props">0</div><div class="stat-sub">テナント・売買</div><div class="stat-icon">🏢</div></div>
+    <div class="stat-card"><div class="stat-label">顧客数</div><div class="stat-value" id="stat-custs">0</div><div class="stat-sub">アクティブ顧客</div><div class="stat-icon">👥</div></div>
+    <div class="stat-card"><div class="stat-label">マッチング候補</div><div class="stat-value" id="stat-match">0</div><div class="stat-sub">未紹介物件あり</div><div class="stat-icon">🎯</div></div>
+    <div class="stat-card"><div class="stat-label">今日のTODO</div><div class="stat-value" id="stat-todo">0</div><div class="stat-sub">未完了タスク</div><div class="stat-icon">✅</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="flex-between mb-16">
+        <div class="fw-black" style="font-size:14px;">📌 本日のTODO</div>
+        <button class="btn btn-sm btn-secondary" onclick="showPage('todo')">すべて見る</button>
+      </div>
+      <div id="dash-todo-list"></div>
+    </div>
+    <div class="card">
+      <div class="flex-between mb-16">
+        <div class="fw-black" style="font-size:14px;">🏢 最近の物件</div>
+        <button class="btn btn-sm btn-secondary" onclick="showPage('props')">すべて見る</button>
+      </div>
+      <div id="dash-prop-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TODO ══════════ -->
+<div class="page" id="page-todo">
+  <div class="flex-between mb-16">
+    <div></div>
+    <button class="btn btn-primary" onclick="openTodoModal()">＋ タスク追加</button>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="todo-section-header" style="color:var(--red)">🔴 今日・緊急</div>
+      <div id="todo-urgent"></div>
+      <div class="todo-section-header" style="color:var(--orange);margin-top:8px;">🟡 今週</div>
+      <div id="todo-week"></div>
+    </div>
+    <div class="card">
+      <div class="todo-section-header">📋 それ以降</div>
+      <div id="todo-later"></div>
+      <div class="todo-section-header" style="margin-top:8px;">✅ 完了済み</div>
+      <div id="todo-done"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ テナント物件一覧 ══════════ -->
+<div class="page" id="page-props-tenant">
+  <div class="flex-between mb-16">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge badge-blue" style="font-size:13px;padding:4px 12px;">🏬 テナント物件</span>
+      <select id="tenant-status-filter" onchange="renderTenantProps()" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;outline:none;">
+        <option value="all">すべて</option>
+        <option value="vacant">空室</option>
+        <option value="nego">商談中</option>
+        <option value="done">成約済み</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="checked-count-label" style="font-size:12px;color:var(--ink3);display:none;">
+        <span id="checked-count">0</span>件選択中
+      </span>
+      <button class="btn btn-secondary" id="btn-print-checked" onclick="printCheckedProps()" style="display:none;">🖨️ 選択した物件を印刷</button>
+      <button class="btn btn-primary" id="btn-pdf-checked" onclick="printCheckedProps()" style="display:none;">📄 選択した物件をPDF出力</button>
+      <button class="btn btn-secondary" onclick="toggleCheckAll()">☑️ 全選択</button>
+      <button class="btn btn-primary" onclick="openPropNewModal('tenant')">＋ テナント物件登録</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:36px;"><input type="checkbox" id="check-all-tenant" onchange="toggleCheckAll(this.checked)" style="width:16px;height:16px;cursor:pointer;"/></th>
+          <th>物件名</th><th>所在地</th><th>面積</th><th>賃料（税別）</th><th>坪単価</th><th>用途地域</th><th>駐車場</th><th>対応業種</th><th>ステータス</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tenant-prop-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ 売買物件一覧 ══════════ -->
+<div class="page" id="page-props-sale">
+  <div class="flex-between mb-16">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge badge-orange" style="font-size:13px;padding:4px 12px;">🏠 売買物件</span>
+      <select id="sale-status-filter" onchange="renderSaleProps()" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;outline:none;">
+        <option value="all">すべて</option>
+        <option value="vacant">販売中</option>
+        <option value="nego">商談中</option>
+        <option value="done">成約済み</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="openPropNewModal('sale')">＋ 売買物件登録</button>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>物件名</th><th>所在地</th><th>面積</th><th>価格</th><th>坪単価</th><th>用途地域</th><th>構造</th><th>築年</th><th>ステータス</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="sale-prop-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ 物件登録 ══════════ -->
+<div class="page" id="page-prop-new">
+  <!-- カテゴリ切り替えタブ -->
+  <div style="display:flex;gap:0;margin-bottom:20px;border-bottom:2px solid var(--border);">
+    <button id="pn-tab-tenant" onclick="switchPropCategory('tenant')" style="padding:10px 28px;border:none;background:var(--accent);color:#fff;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;border-radius:8px 8px 0 0;">🏬 テナント（賃貸）</button>
+    <button id="pn-tab-sale"   onclick="switchPropCategory('sale')"   style="padding:10px 28px;border:none;background:var(--surface2);color:var(--ink3);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;border-radius:8px 8px 0 0;">🏠 売買</button>
+  </div>
+  <input type="hidden" id="pn-category" value="tenant"/>
+  <div class="card" style="max-width:960px;">
+    <div class="section-title">🏷️ 基本情報</div>
+    <div class="form-grid">
+      <div class="fg"><label>物件名 *</label><input id="pn-name" placeholder="カラオケマッシュ文京台店跡 A区画"/></div>
+      <div class="fg" id="pn-dummy-category" style="display:none;"><label>種別</label><input value="（タブで切り替え）" readonly style="background:var(--surface);color:var(--ink3);"/></div>
+      <div class="fg form-full"><label>所在地 *</label><input id="pn-addr" placeholder="江別市文京台42-7"/></div>
+      <div class="fg"><label>最寄り駅</label><input id="pn-station" placeholder="JR函館本線 森林公園駅"/></div>
+      <div class="fg"><label>徒歩（分）</label><input id="pn-walk" type="number" placeholder="15"/></div>
+    </div>
+
+    <div class="section-title">📐 面積・構造</div>
+    <div class="form-grid-3">
+      <div class="fg"><label>契約面積（㎡）</label><input id="pn-area" type="number" placeholder="103.31"/></div>
+      <div class="fg"><label>契約面積（坪）</label><input id="pn-tsubo" type="number" placeholder="31.3"/></div>
+      <div class="fg"><label>土地面積（㎡）</label><input id="pn-land" type="number" placeholder="950.3"/></div>
+      <div class="fg"><label>建物全体面積（㎡）</label><input id="pn-bldg" type="number" placeholder=""/></div>
+      <div class="fg"><label>構造</label>
+        <select id="pn-structure">
+          <option>S造（鉄骨造）</option><option>RC造（鉄筋コンクリート）</option><option>SRC造</option><option>木造</option><option>CB造</option>
+        </select>
+      </div>
+      <div class="fg"><label>築年月</label><input id="pn-built" placeholder="S63年（1988年）"/></div>
+      <div class="fg"><label>階建</label><input id="pn-floors" placeholder="平家建"/></div>
+      <div class="fg"><label>対象階</label><input id="pn-floor" placeholder="1階"/></div>
+      <div class="fg"><label>天井高（m）</label><input id="pn-ceiling" type="number" step="0.1" placeholder="3.0"/></div>
+    </div>
+
+    <!-- テナント専用: 賃料条件 -->
+    <div id="pn-tenant-rent-section">
+      <div class="section-title">💴 賃料・費用条件（テナント）</div>
+      <div class="form-grid-3">
+        <div class="fg"><label>賃料（円・税別）</label><input id="pn-rent" type="number" placeholder="200000"/></div>
+        <div class="fg"><label>共益費（円）</label><input id="pn-fee" type="number" placeholder="0"/></div>
+        <div class="fg"><label>坪単価（円）</label><input id="pn-tanka" type="number" placeholder="6369"/></div>
+        <div class="fg"><label>保証金（ヶ月）</label><input id="pn-hosho" type="number" placeholder="3"/></div>
+        <div class="fg"><label>礼金（ヶ月）</label><input id="pn-rei" type="number" placeholder="0"/></div>
+        <div class="fg"><label>フリーレント（ヶ月）</label><input id="pn-free" type="number" placeholder="0"/></div>
+      </div>
+    </div>
+    <!-- 売買専用: 価格条件 -->
+    <div id="pn-sale-price-section" style="display:none;">
+      <div class="section-title">💴 価格・費用条件（売買）</div>
+      <div class="form-grid-3">
+        <div class="fg"><label>売買価格（万円）</label><input id="pn-price" type="number" placeholder="5000"/></div>
+        <div class="fg"><label>坪単価（万円）</label><input id="pn-price-tanka" type="number" placeholder=""/></div>
+        <div class="fg"><label>固定資産税（年額・円）</label><input id="pn-tax" type="number" placeholder=""/></div>
+        <div class="fg"><label>管理費（月額・円）</label><input id="pn-kanri" type="number" placeholder=""/></div>
+        <div class="fg"><label>修繕積立金（月額・円）</label><input id="pn-shuzen" type="number" placeholder=""/></div>
+        <div class="fg"><label>引渡し条件</label>
+          <select id="pn-delivery-type">
+            <option>現況有姿</option><option>更地渡し</option><option>建物付き</option><option>相談</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🗺️ 立地・用途</div>
+    <div class="form-grid-3">
+      <div class="fg"><label>用途地域</label>
+        <select id="pn-yoto">
+          <option>近隣商業地域</option><option>商業地域</option><option>第一種低層住居専用</option><option>第二種低層住居専用</option><option>第一種中高層住居専用</option><option>第二種中高層住居専用</option><option>第一種住居地域</option><option>第二種住居地域</option><option>準住居地域</option><option>田園住居地域</option><option>準工業地域</option><option>工業地域</option><option>工業専用地域</option>
+        </select>
+      </div>
+      <div class="fg"><label>建蔽率（%）</label><input id="pn-kenpei" type="number" placeholder="80"/></div>
+      <div class="fg"><label>容積率（%）</label><input id="pn-yoseki" type="number" placeholder="200"/></div>
+      <div class="fg"><label>防火地域</label>
+        <select id="pn-bouka">
+          <option>指定なし</option><option>防火地域</option><option>準防火地域</option>
+        </select>
+      </div>
+      <div class="fg"><label>前面道路幅員（m）</label><input id="pn-road" type="number" step="0.1" placeholder="6.5"/></div>
+      <div class="fg"><label>接道状況</label>
+        <select id="pn-setudo">
+          <option>南側1面接道</option><option>北側1面接道</option><option>東側1面接道</option><option>西側1面接道</option><option>角地（2面接道）</option><option>3面接道</option><option>旗竿地</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">🚗 駐車場・設備</div>
+    <div class="form-grid-3">
+      <div class="fg"><label>駐車場台数</label><input id="pn-parking" type="number" placeholder="3"/></div>
+      <div class="fg"><label>駐車場費用</label>
+        <select id="pn-parking-fee">
+          <option>無料</option><option>有料（別途）</option><option>なし</option>
+        </select>
+      </div>
+      <div class="fg"><label>電気容量</label><input id="pn-elec" placeholder="3φ200V"/></div>
+      <div class="fg"><label>ガス</label>
+        <select id="pn-gas">
+          <option>都市ガス</option><option>プロパンガス</option><option>なし</option>
+        </select>
+      </div>
+      <div class="fg"><label>給排水</label>
+        <select id="pn-water">
+          <option>公営水道・公共下水</option><option>公営水道・浄化槽</option><option>井戸水</option>
+        </select>
+      </div>
+      <div class="fg"><label>空調設備</label>
+        <select id="pn-aircon">
+          <option>なし（スケルトン）</option><option>個別空調あり</option><option>セントラル空調</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">📋 特徴・条件</div>
+    <div class="fg mb-16"><label>特徴（複数選択）</label>
+      <div class="chip-group" id="pn-features">
+        <button class="chip" data-v="路面店舗" onclick="this.classList.toggle('sel')">🏪 路面店舗</button>
+        <button class="chip" data-v="スケルトン" onclick="this.classList.toggle('sel')">🏗️ スケルトン</button>
+        <button class="chip" data-v="居抜き" onclick="this.classList.toggle('sel')">🍽️ 居抜き</button>
+        <button class="chip" data-v="深夜営業可" onclick="this.classList.toggle('sel')">🌙 深夜営業可</button>
+        <button class="chip" data-v="24時間可" onclick="this.classList.toggle('sel')">⏰ 24時間可</button>
+        <button class="chip" data-v="看板設置可" onclick="this.classList.toggle('sel')">🪧 看板設置可</button>
+        <button class="chip" data-v="大型換気" onclick="this.classList.toggle('sel')">💨 大型換気</button>
+        <button class="chip" data-v="排煙ダクト" onclick="this.classList.toggle('sel')">🔥 排煙ダクト</button>
+        <button class="chip" data-v="シンク付" onclick="this.classList.toggle('sel')">🚰 シンク付</button>
+        <button class="chip" data-v="3相200V" onclick="this.classList.toggle('sel')">⚡ 3相200V</button>
+        <button class="chip" data-v="保証会社必須" onclick="this.classList.toggle('sel')">🤝 保証会社必須</button>
+        <button class="chip" data-v="除排雪貸主対応" onclick="this.classList.toggle('sel')">❄️ 除排雪貸主</button>
+        <button class="chip" data-v="角地" onclick="this.classList.toggle('sel')">📐 角地</button>
+        <button class="chip" data-v="国道沿い" onclick="this.classList.toggle('sel')">🛣️ 国道沿い</button>
+        <button class="chip" data-v="幹線道路沿い" onclick="this.classList.toggle('sel')">🛣️ 幹線道路沿い</button>
+      </div>
+    </div>
+    <!-- テナント専用: 業種 -->
+    <div id="pn-tenant-biz-section">
+    <div class="fg mb-16"><label>対応業種</label>
+      <div class="chip-group" id="pn-biz">
+        <button class="chip" data-v="飲食" onclick="this.classList.toggle('sel')">🍽️ 飲食</button>
+        <button class="chip" data-v="物販" onclick="this.classList.toggle('sel')">🛍️ 物販</button>
+        <button class="chip" data-v="サービス" onclick="this.classList.toggle('sel')">💼 サービス</button>
+        <button class="chip" data-v="事務所" onclick="this.classList.toggle('sel')">🏢 事務所</button>
+        <button class="chip" data-v="美容" onclick="this.classList.toggle('sel')">✂️ 美容</button>
+        <button class="chip" data-v="クリニック" onclick="this.classList.toggle('sel')">🏥 クリニック</button>
+        <button class="chip" data-v="学習塾" onclick="this.classList.toggle('sel')">📚 学習塾</button>
+        <button class="chip" data-v="カラオケ" onclick="this.classList.toggle('sel')">🎤 カラオケ</button>
+        <button class="chip" data-v="スポーツ" onclick="this.classList.toggle('sel')">🏋️ スポーツ</button>
+        <button class="chip" data-v="業種相談" onclick="this.classList.toggle('sel')">💬 業種相談</button>
+      </div>
+    </div>
+    </div><!-- /pn-tenant-biz-section -->
+    <!-- 売買専用: 物件詳細 -->
+    <div id="pn-sale-detail-section" style="display:none;">
+      <div class="section-title">🏠 売買物件詳細</div>
+      <div class="form-grid-3">
+        <div class="fg"><label>土地権利</label>
+          <select id="pn-kenri"><option>所有権</option><option>借地権（地上権）</option><option>借地権（賃借権）</option></select>
+        </div>
+        <div class="fg"><label>都市計画</label>
+          <select id="pn-toshi"><option>市街化区域</option><option>市街化調整区域</option><option>非線引き区域</option><option>都市計画区域外</option></select>
+        </div>
+        <div class="fg"><label>セットバック</label>
+          <select id="pn-setback"><option>なし</option><option>あり（要セットバック）</option><option>済み</option></select>
+        </div>
+        <div class="fg"><label>地目</label><input id="pn-chimoku" placeholder="宅地・雑種地など"/></div>
+        <div class="fg"><label>現況</label>
+          <select id="pn-genkyo"><option>空き</option><option>建物あり（居住中）</option><option>建物あり（空き）</option><option>更地</option></select>
+        </div>
+        <div class="fg"><label>建ぺい率</label><input id="pn-kenpei2" type="number" placeholder="60"/></div>
+        <div class="fg"><label>容積率</label><input id="pn-yoseki2" type="number" placeholder="200"/></div>
+        <div class="fg"><label>上水道</label><select id="pn-suido"><option>公営水道</option><option>私設水道</option><option>井戸水</option><option>未整備</option></select></div>
+        <div class="fg"><label>下水道</label><select id="pn-gesui"><option>公共下水</option><option>浄化槽</option><option>未整備</option></select></div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="fg"><label>ステータス</label>
+        <select id="pn-status">
+          <option value="vacant">空室</option><option value="nego">商談中</option><option value="done">成約済み</option><option value="private">非公開</option>
+        </select>
+      </div>
+      <div class="fg"><label>引渡し時期</label><input id="pn-delivery" placeholder="相談（工事完了後）"/></div>
+      <div class="fg"><label>貸主名</label><input id="pn-owner" placeholder=""/></div>
+      <div class="fg"><label>取引態様</label>
+        <select id="pn-torihiki">
+          <option>媒介</option><option>代理</option><option>売主</option>
+        </select>
+      </div>
+      <div class="fg form-full"><label>備考・特記事項</label><textarea id="pn-memo" placeholder="現在間仕切り＋WC施工工事中にて完了後の引渡しとなります"></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-secondary" onclick="showPage('props')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveProp()">💾 物件を登録</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 物件資料 ══════════ -->
+<div class="page" id="page-prop-map">
+  <div style="display:grid;grid-template-columns:280px 1fr;gap:16px;height:calc(100vh - 110px);">
+
+    <!-- 左：物件リスト -->
+    <div style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+      <!-- フィルター -->
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.5px;margin-bottom:8px;">フィルター</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <button class="sheet-filter-btn active" data-f="all" onclick="setSheetFilter('all',this)"
+            style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);background:var(--accent);color:#fff;font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;">すべて</button>
+          <button class="sheet-filter-btn" data-f="tenant" onclick="setSheetFilter('tenant',this)"
+            style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;">🏬テナント</button>
+          <button class="sheet-filter-btn" data-f="sale" onclick="setSheetFilter('sale',this)"
+            style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;">🏠売買</button>
+          <button class="sheet-filter-btn" data-f="vacant" onclick="setSheetFilter('vacant',this)"
+            style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;">🔑空室</button>
+        </div>
+        <div style="position:relative;margin-top:8px;">
+          <input id="sheet-search" placeholder="物件名・住所で検索..." oninput="renderPropSheetList()"
+            style="width:100%;padding:6px 10px 6px 28px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--font);outline:none;"/>
+          <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink3);">🔍</span>
+        </div>
+      </div>
+      <!-- 物件カードリスト -->
+      <div id="sheet-prop-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- 右：資料プレビュー -->
+    <div style="display:flex;flex-direction:column;gap:0;overflow-y:auto;">
+      <!-- 未選択時 -->
+      <div id="sheet-empty-state" style="flex:1;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--border);border-radius:12px;">
+        <div style="text-align:center;color:var(--ink3);">
+          <div style="font-size:48px;margin-bottom:12px;">📋</div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:6px;">左の物件リストから選択してください</div>
+          <div style="font-size:12px;">物件をクリックすると資料がプレビューされます</div>
+        </div>
+      </div>
+      <!-- 資料ヘッダー（選択時） -->
+      <div id="sheet-action-bar" style="display:none;background:#fff;border:1px solid var(--border);border-radius:10px 10px 0 0;padding:12px 16px;border-bottom:none;display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div id="sheet-prop-title-bar" style="font-size:14px;font-weight:800;color:var(--ink);"></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="printPropSheetOnly()">🖨️ 印刷</button>
+            <button class="btn btn-primary btn-sm" onclick="exportPropPDF()">📄 PDF保存</button>
+          </div>
+        </div>
+      </div>
+      <!-- 資料本体 -->
+      <div id="prop-sheet-area" style="display:none;">
+        <div class="prop-sheet" id="prop-sheet"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ 顧客一覧 ══════════ -->
+<div class="page" id="page-custs">
+
+  <!-- 検索バー -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+
+      <!-- 検索種別セレクト -->
+      <div style="display:flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0;">
+        <select id="cust-search-type" onchange="renderCusts()" style="padding:8px 10px;border:none;font-family:var(--font);font-size:13px;font-weight:600;color:var(--ink2);background:var(--surface);outline:none;cursor:pointer;">
+          <option value="all">🔍 すべて</option>
+          <option value="name">👤 顧客名</option>
+          <option value="company">🏢 会社名</option>
+          <option value="tel">📞 電話番号</option>
+          <option value="email">✉️ メール</option>
+          <option value="area">📍 エリア</option>
+          <option value="memo">📝 メモ</option>
+        </select>
+        <div style="width:1px;height:32px;background:var(--border);"></div>
+        <div style="position:relative;">
+          <input id="cust-search-input" placeholder="検索キーワードを入力..."
+            oninput="renderCusts()"
+            style="padding:8px 36px 8px 12px;border:none;font-family:var(--font);font-size:13px;color:var(--ink);outline:none;width:240px;background:#fff;"/>
+          <button onclick="clearCustSearch()" title="クリア"
+            style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:14px;color:var(--ink3);cursor:pointer;line-height:1;">✕</button>
+        </div>
+      </div>
+
+      <!-- ステータスフィルター -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="cust-filter-btn active" data-f="all" onclick="setCustFilter('all',this)"
+          style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--accent);color:#fff;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;">すべて</button>
+        <button class="cust-filter-btn" data-f="tenant" onclick="setCustFilter('tenant',this)"
+          style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;">🏬 テナント</button>
+        <button class="cust-filter-btn" data-f="sale" onclick="setCustFilter('sale',this)"
+          style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;">🏠 売買</button>
+        <button class="cust-filter-btn" data-f="hot" onclick="setCustFilter('hot',this)"
+          style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;">🔴 急ぎ</button>
+        <button class="cust-filter-btn" data-f="nego" onclick="setCustFilter('nego',this)"
+          style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;">💬 交渉中</button>
+      </div>
+
+      <!-- 件数表示 -->
+      <div style="margin-left:auto;font-size:12px;color:var(--ink3);">
+        <span id="cust-count-display">−</span>名
+      </div>
+      <button class="btn btn-primary" onclick="showPage('cust-new')">＋ 顧客登録</button>
+    </div>
+
+    <!-- 検索中のキーワード表示 -->
+    <div id="cust-search-hint" style="display:none;margin-top:8px;font-size:11px;color:var(--accent);">
+      🔍 <span id="cust-search-hint-text"></span>
+    </div>
+  </div>
+
+  <!-- テーブル -->
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>顧客名・会社名</th>
+          <th>電話</th>
+          <th>希望種別</th>
+          <th>希望エリア</th>
+          <th>希望面積</th>
+          <th>予算上限</th>
+          <th>緊急度</th>
+          <th>ステータス</th>
+          <th>マッチ</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="cust-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ 顧客登録 ══════════ -->
+<div class="page" id="page-cust-new">
+  <div class="card" style="max-width:900px;">
+    <div class="section-title">👤 基本情報</div>
+    <div class="form-grid">
+      <div class="fg"><label>顧客名 *</label><input id="cn-name" placeholder="山田 花子"/></div>
+      <div class="fg"><label>電話番号</label><input id="cn-tel" placeholder="090-0000-0000"/></div>
+      <div class="fg"><label>メール</label><input id="cn-email" placeholder="example@mail.com"/></div>
+      <div class="fg"><label>緊急度</label>
+        <select id="cn-urg">
+          <option value="h">🔴 急ぎ（1ヶ月以内）</option>
+          <option value="m" selected>🟠 通常（3ヶ月以内）</option>
+          <option value="l">🟢 余裕あり（6ヶ月以上）</option>
+        </select>
+      </div>
+      <div class="fg"><label>希望種別 *</label>
+        <select id="cn-category">
+          <option value="tenant">テナント（賃貸）</option>
+          <option value="sale">売買</option>
+        </select>
+      </div>
+      <div class="fg"><label>ステータス</label>
+        <select id="cn-status">
+          <option>初回問合せ</option><option>条件確認中</option><option>物件案内中</option><option>交渉中</option><option>成約済み</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">📍 希望エリア・立地条件</div>
+    <div class="form-grid">
+      <div class="fg"><label>希望エリア（市区町村）</label><input id="cn-area" placeholder="札幌市中央区・江別市など"/></div>
+      <div class="fg"><label>最寄り駅希望</label><input id="cn-station" placeholder="地下鉄沿線・JR沿線など"/></div>
+      <div class="fg"><label>徒歩距離上限（分）</label><input id="cn-walk" type="number" placeholder="10"/></div>
+      <div class="fg"><label>道路条件</label>
+        <select id="cn-road">
+          <option>特になし</option><option>国道・幹線道路沿い希望</option><option>路面必須</option><option>通り沿い（裏でも可）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">📐 面積・規模条件</div>
+    <div class="form-grid-3">
+      <div class="fg"><label>希望面積・下限（㎡）</label><input id="cn-area-min" type="number" placeholder="50"/></div>
+      <div class="fg"><label>希望面積・上限（㎡）</label><input id="cn-area-max" type="number" placeholder="200"/></div>
+      <div class="fg"><label>希望坪数目安（坪）</label><input id="cn-tsubo" type="number" placeholder="30"/></div>
+      <div class="fg"><label>駐車場台数（必要台数）</label><input id="cn-parking" type="number" placeholder="5"/></div>
+      <div class="fg"><label>天井高（最低m）</label><input id="cn-ceiling" type="number" step="0.1" placeholder="2.5"/></div>
+      <div class="fg"><label>構造希望</label>
+        <select id="cn-structure">
+          <option>特になし</option><option>RC造以上</option><option>S造以上</option><option>新耐震基準（S56以降）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">💴 予算条件</div>
+    <div class="form-grid-3">
+      <div class="fg"><label>賃料上限（円/月・税別）</label><input id="cn-rent-max" type="number" placeholder="300000"/></div>
+      <div class="fg"><label>坪単価上限（円）</label><input id="cn-tanka-max" type="number" placeholder="8000"/></div>
+      <div class="fg"><label>初期費用上限（万円）</label><input id="cn-initial" type="number" placeholder="500"/></div>
+    </div>
+
+    <div class="section-title">🏪 業種・用途</div>
+    <div class="fg mb-16"><label>業種（複数選択可）</label>
+      <div class="chip-group" id="cn-biz">
+        <button class="chip" data-v="飲食（一般）" onclick="this.classList.toggle('sel')">🍽️ 飲食（一般）</button>
+        <button class="chip" data-v="飲食（深夜）" onclick="this.classList.toggle('sel')">🍺 飲食（深夜）</button>
+        <button class="chip" data-v="カフェ" onclick="this.classList.toggle('sel')">☕ カフェ</button>
+        <button class="chip" data-v="物販" onclick="this.classList.toggle('sel')">🛍️ 物販</button>
+        <button class="chip" data-v="アパレル" onclick="this.classList.toggle('sel')">👗 アパレル</button>
+        <button class="chip" data-v="美容室" onclick="this.classList.toggle('sel')">✂️ 美容室</button>
+        <button class="chip" data-v="ネイル" onclick="this.classList.toggle('sel')">💅 ネイル</button>
+        <button class="chip" data-v="エステ" onclick="this.classList.toggle('sel')">💆 エステ</button>
+        <button class="chip" data-v="クリニック" onclick="this.classList.toggle('sel')">🏥 クリニック</button>
+        <button class="chip" data-v="歯科" onclick="this.classList.toggle('sel')">🦷 歯科</button>
+        <button class="chip" data-v="学習塾" onclick="this.classList.toggle('sel')">📚 学習塾</button>
+        <button class="chip" data-v="事務所" onclick="this.classList.toggle('sel')">🏢 事務所</button>
+        <button class="chip" data-v="フィットネス" onclick="this.classList.toggle('sel')">🏋️ フィットネス</button>
+        <button class="chip" data-v="カラオケ" onclick="this.classList.toggle('sel')">🎤 カラオケ</button>
+        <button class="chip" data-v="整骨院" onclick="this.classList.toggle('sel')">🏥 整骨院</button>
+      </div>
+    </div>
+    <div class="fg mb-16"><label>必須条件（複数選択可）</label>
+      <div class="chip-group" id="cn-must">
+        <button class="chip" data-v="路面必須" onclick="this.classList.toggle('sel')">🏪 路面必須</button>
+        <button class="chip" data-v="深夜営業" onclick="this.classList.toggle('sel')">🌙 深夜営業</button>
+        <button class="chip" data-v="排煙ダクト" onclick="this.classList.toggle('sel')">🔥 排煙ダクト</button>
+        <button class="chip" data-v="大型換気" onclick="this.classList.toggle('sel')">💨 大型換気</button>
+        <button class="chip" data-v="3相200V" onclick="this.classList.toggle('sel')">⚡ 3相200V</button>
+        <button class="chip" data-v="シンク複数" onclick="this.classList.toggle('sel')">🚰 シンク複数</button>
+        <button class="chip" data-v="スケルトン希望" onclick="this.classList.toggle('sel')">🏗️ スケルトン</button>
+        <button class="chip" data-v="居抜き希望" onclick="this.classList.toggle('sel')">🍽️ 居抜き</button>
+        <button class="chip" data-v="看板大型可" onclick="this.classList.toggle('sel')">🪧 看板大型</button>
+        <button class="chip" data-v="駐車場必須" onclick="this.classList.toggle('sel')">🚗 駐車場必須</button>
+        <button class="chip" data-v="バリアフリー" onclick="this.classList.toggle('sel')">♿ バリアフリー</button>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="fg form-full"><label>メモ・要望詳細</label><textarea id="cn-memo" placeholder="具体的な希望や条件を詳細に記入"></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-secondary" onclick="showPage('custs')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveCust()">💾 顧客を登録</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════ 顧客情報編集 ══════════ -->
+<div class="page" id="page-cust-edit">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <button class="btn btn-secondary" onclick="showPage('custs')">← 一覧に戻る</button>
+    <div id="cust-edit-name-hdr" style="font-size:18px;font-weight:800;color:var(--ink);"></div>
+    <span id="cust-edit-status-badge"></span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+    <!-- 左: 編集フォーム -->
+    <div class="card">
+      <div class="section-title">👤 基本情報</div>
+      <div class="form-grid">
+        <div class="fg"><label>顧客名 *</label><input id="ce-name" placeholder=""/></div>
+        <div class="fg"><label>電話番号</label><input id="ce-tel" placeholder=""/></div>
+        <div class="fg"><label>メール</label><input id="ce-email" placeholder=""/></div>
+        <div class="fg"><label>緊急度</label>
+          <select id="ce-urg">
+            <option value="h">🔴 急ぎ（1ヶ月以内）</option>
+            <option value="m">🟠 通常（3ヶ月以内）</option>
+            <option value="l">🟢 余裕あり（6ヶ月以上）</option>
+          </select>
+        </div>
+        <div class="fg"><label>希望種別</label>
+          <select id="ce-category">
+            <option value="tenant">テナント（賃貸）</option>
+            <option value="sale">売買</option>
+          </select>
+        </div>
+        <div class="fg"><label>ステータス</label>
+          <select id="ce-status">
+            <option>初回問合せ</option>
+            <option>条件確認中</option>
+            <option>物件案内中</option>
+            <option>交渉中</option>
+            <option>成約済み</option>
+            <option>見送り</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">📍 希望エリア・条件</div>
+      <div class="form-grid">
+        <div class="fg"><label>希望エリア</label><input id="ce-area" placeholder=""/></div>
+        <div class="fg"><label>最寄り駅希望</label><input id="ce-station" placeholder=""/></div>
+        <div class="fg"><label>希望面積・下限（㎡）</label><input id="ce-area-min" type="number"/></div>
+        <div class="fg"><label>希望面積・上限（㎡）</label><input id="ce-area-max" type="number"/></div>
+        <div class="fg"><label>賃料上限（円/月）</label><input id="ce-rent-max" type="number"/></div>
+        <div class="fg"><label>駐車場台数</label><input id="ce-parking" type="number"/></div>
+      </div>
+
+      <div class="section-title">🏪 業種・必須条件</div>
+      <div class="fg mb-16"><label>業種</label>
+        <div class="chip-group" id="ce-biz">
+          <button class="chip" data-v="飲食（一般）" onclick="this.classList.toggle('sel')">🍽️ 飲食</button>
+          <button class="chip" data-v="カフェ" onclick="this.classList.toggle('sel')">☕ カフェ</button>
+          <button class="chip" data-v="物販" onclick="this.classList.toggle('sel')">🛍️ 物販</button>
+          <button class="chip" data-v="美容室" onclick="this.classList.toggle('sel')">✂️ 美容室</button>
+          <button class="chip" data-v="ネイル" onclick="this.classList.toggle('sel')">💅 ネイル</button>
+          <button class="chip" data-v="エステ" onclick="this.classList.toggle('sel')">💆 エステ</button>
+          <button class="chip" data-v="クリニック" onclick="this.classList.toggle('sel')">🏥 クリニック</button>
+          <button class="chip" data-v="歯科" onclick="this.classList.toggle('sel')">🦷 歯科</button>
+          <button class="chip" data-v="学習塾" onclick="this.classList.toggle('sel')">📚 学習塾</button>
+          <button class="chip" data-v="事務所" onclick="this.classList.toggle('sel')">🏢 事務所</button>
+          <button class="chip" data-v="フィットネス" onclick="this.classList.toggle('sel')">🏋️ フィットネス</button>
+          <button class="chip" data-v="カラオケ" onclick="this.classList.toggle('sel')">🎤 カラオケ</button>
+          <button class="chip" data-v="整骨院" onclick="this.classList.toggle('sel')">🏥 整骨院</button>
+        </div>
+      </div>
+      <div class="fg mb-16"><label>必須条件</label>
+        <div class="chip-group" id="ce-must">
+          <button class="chip" data-v="路面必須" onclick="this.classList.toggle('sel')">🏪 路面必須</button>
+          <button class="chip" data-v="深夜営業" onclick="this.classList.toggle('sel')">🌙 深夜営業</button>
+          <button class="chip" data-v="排煙ダクト" onclick="this.classList.toggle('sel')">🔥 排煙ダクト</button>
+          <button class="chip" data-v="3相200V" onclick="this.classList.toggle('sel')">⚡ 3相200V</button>
+          <button class="chip" data-v="スケルトン希望" onclick="this.classList.toggle('sel')">🏗️ スケルトン</button>
+          <button class="chip" data-v="居抜き希望" onclick="this.classList.toggle('sel')">🍽️ 居抜き</button>
+          <button class="chip" data-v="駐車場必須" onclick="this.classList.toggle('sel')">🚗 駐車場必須</button>
+          <button class="chip" data-v="バリアフリー" onclick="this.classList.toggle('sel')">♿ バリアフリー</button>
+        </div>
+      </div>
+
+      <div class="fg mb-16"><label>メモ・要望詳細</label>
+        <textarea id="ce-memo" style="height:80px;" placeholder="条件の変化・最新の要望などを記録"></textarea>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="showPage('custs')">キャンセル</button>
+        <button class="btn btn-primary" onclick="updateCust()">💾 変更を保存</button>
+      </div>
+    </div>
+
+    <!-- 右: 変更履歴 -->
+    <div>
+      <div class="card">
+        <div class="fw-black mb-16" style="font-size:14px;">📋 変更履歴</div>
+        <div id="ce-history" style="font-size:12px;"></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="fw-black mb-12" style="font-size:14px;">📝 活動メモを追加</div>
+        <textarea id="ce-new-memo" style="width:100%;height:70px;padding:8px;border:1px solid var(--border);border-radius:6px;font-family:var(--font);font-size:13px;resize:none;outline:none;" placeholder="商談内容・条件変更の経緯などを記録..."></textarea>
+        <button class="btn btn-sm btn-secondary" onclick="addCustMemo()" style="margin-top:8px;width:100%;">📌 メモを追加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ マッチング ══════════ -->
+<div class="page" id="page-matching">
+  <div class="grid-2">
+    <div class="card">
+      <div class="fw-black mb-16" style="font-size:14px;">👥 顧客を選択</div>
+      <div id="matching-cust-list"></div>
+    </div>
+    <div class="card">
+      <div class="fw-black mb-16" style="font-size:14px;">🏢 マッチング物件</div>
+      <div id="matching-prop-list"><div style="color:var(--ink3);font-size:13px;padding:20px;text-align:center;">← 顧客を選択してください</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ AI資料作成 ══════════ -->
+<div class="page" id="page-ai-doc">
+  <div class="grid-2" style="grid-template-columns:1fr 1fr;">
+    <div class="card">
+      <div class="section-title">📋 物件選択</div>
+      <div class="fg mb-16"><label>物件DBから選択</label>
+        <select id="ai-doc-prop" onchange="fillDocFromProp(this.value)">
+          <option value="">-- 物件を選択 --</option>
+        </select>
+      </div>
+      <div class="section-title">✏️ 資料内容</div>
+      <div class="form-grid">
+        <div class="fg"><label>物件名</label><input id="ai-d-name" placeholder=""/></div>
+        <div class="fg"><label>所在地</label><input id="ai-d-addr" placeholder=""/></div>
+        <div class="fg"><label>賃料</label><input id="ai-d-rent" placeholder="200,000円（税別）"/></div>
+        <div class="fg"><label>面積</label><input id="ai-d-area" placeholder="103.31㎡（31.3坪）"/></div>
+        <div class="fg"><label>最寄り駅</label><input id="ai-d-station" placeholder=""/></div>
+        <div class="fg"><label>構造・築年</label><input id="ai-d-built" placeholder="S造平家建 S63年築"/></div>
+      </div>
+      <div class="fg mb-16"><label>アピールポイント・補足</label><textarea id="ai-d-note" placeholder="国道12号線に面した好立地。駐車場3台無料付き。" style="height:80px;"></textarea></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="generateDocAI()">✨ AIで資料を生成</button>
+    </div>
+    <div class="card">
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>📄 生成された資料</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-secondary" onclick="copyAIDoc()">📋 コピー</button>
+          <button class="btn btn-sm btn-secondary" onclick="downloadAIDoc()">💾 保存</button>
+        </div>
+      </div>
+      <textarea id="ai-doc-output" style="width:100%;height:420px;padding:14px;border:1px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:13px;line-height:1.8;resize:none;outline:none;background:var(--surface);" placeholder="「AIで資料を生成」ボタンを押してください"></textarea>
+    </div>
+  </div>
+  <!-- マップ表示エリア -->
+  <div class="card mt-16" id="ai-map-card" style="display:none;margin-top:16px;">
+    <div class="section-title">🗺️ 物件位置（マップ）</div>
+    <div style="height:400px;border-radius:8px;overflow:hidden;border:1px solid var(--border);">
+      <iframe id="ai-map-frame" style="width:100%;height:100%;border:none;"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ AI契約書 ══════════ -->
+<div class="page" id="page-ai-contract">
+  <div class="grid-2" style="grid-template-columns:1fr 1fr;">
+    <div class="card">
+      <div class="section-title">👤 当事者・物件</div>
+      <div class="form-grid">
+        <div class="fg"><label>貸主（賃貸人）</label><input id="ct-owner" placeholder=""/></div>
+        <div class="fg"><label>借主（賃借人）</label><input id="ct-tenant" placeholder=""/></div>
+        <div class="fg form-full"><label>物件名</label><input id="ct-prop" placeholder=""/></div>
+        <div class="fg form-full"><label>所在地</label><input id="ct-addr" placeholder=""/></div>
+        <div class="fg"><label>賃料（円・税別）</label><input id="ct-rent" type="number" placeholder=""/></div>
+        <div class="fg"><label>保証金（ヶ月）</label><input id="ct-hosho" type="number" placeholder="3"/></div>
+        <div class="fg"><label>契約開始日</label><input id="ct-start" type="date"/></div>
+        <div class="fg"><label>契約種別</label>
+          <select id="ct-ctype">
+            <option>普通賃貸借（2年・自動更新）</option>
+            <option>定期建物賃貸借</option>
+            <option>売買契約</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg mb-16"><label>特約・条件</label>
+        <div class="chip-group mb-16" id="ct-specials">
+          <button class="chip" data-v="保証会社必須" onclick="this.classList.toggle('sel')">保証会社必須</button>
+          <button class="chip" data-v="業種制限あり" onclick="this.classList.toggle('sel')">業種制限あり</button>
+          <button class="chip" data-v="原状回復特約" onclick="this.classList.toggle('sel')">原状回復特約</button>
+          <button class="chip" data-v="看板設置事前承認" onclick="this.classList.toggle('sel')">看板事前承認</button>
+          <button class="chip" data-v="転貸禁止" onclick="this.classList.toggle('sel')">転貸禁止</button>
+          <button class="chip" data-v="床工事貸主指定業者" onclick="this.classList.toggle('sel')">床工事貸主指定</button>
+        </div>
+        <textarea id="ct-note" placeholder="その他特約・備考" style="height:60px;"></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="generateContractAI()">✨ AIで契約書を生成</button>
+    </div>
+    <div class="card">
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>📝 契約書ドラフト</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-secondary" onclick="copyContract()">📋 コピー</button>
+          <button class="btn btn-sm btn-secondary" onclick="downloadContract()">💾 保存</button>
+        </div>
+      </div>
+      <textarea id="ct-output" style="width:100%;height:460px;padding:14px;border:1px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:12px;line-height:1.9;resize:none;outline:none;background:var(--surface);" placeholder="「AIで契約書を生成」ボタンを押してください"></textarea>
+      <div style="margin-top:10px;padding:10px;background:var(--orange2);border-radius:6px;font-size:11px;color:var(--orange);">⚠️ AIドラフトです。実際の契約締結前に宅建士・司法書士による確認が必要です。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 設定 ══════════ -->
+<div class="page" id="page-settings">
+  <div class="card" style="max-width:600px;">
+    <div class="section-title">👤 ユーザー設定</div>
+    <div class="form-grid">
+      <div class="fg"><label>担当者名</label><input id="s-name" placeholder="山田 太郎"/></div>
+      <div class="fg"><label>役職</label><input id="s-role" placeholder="宅建士"/></div>
+      <div class="fg form-full"><label>会社名</label><input id="s-company" placeholder="宅商開発株式会社"/></div>
+      <div class="fg"><label>電話番号</label><input id="s-tel" placeholder="011-827-6630"/></div>
+      <div class="fg"><label>メール</label><input id="s-email" placeholder="example@company.jp"/></div>
+    </div>
+    <div class="section-title">🤖 Claude AI設定</div>
+    <div style="background:var(--accent2);border-radius:8px;padding:14px;margin-bottom:14px;font-size:12px;color:var(--accent);line-height:1.7;">
+      <strong>APIキーの取得方法</strong><br>
+      ① <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent);">console.anthropic.com</a> でアカウント作成<br>
+      ② 「API Keys」→「Create Key」でキーを生成<br>
+      ③ 下の入力欄に <code>sk-ant-...</code> から始まるキーを貼り付けて保存
+    </div>
+    <div class="fg mb-16"><label>Claude APIキー</label><input id="s-apikey" type="password" placeholder="sk-ant-..." oninput="checkApiKey()"/></div>
+    <div id="apikey-status" style="display:none;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:14px;"></div>
+    <div class="section-title">📊 スプレッドシート連携</div>
+    <div class="fg mb-16"><label>GAS WebアプリURL</label><input id="s-gas" placeholder="https://script.google.com/macros/s/..."/></div>
+    <button class="btn btn-primary" onclick="saveSettings()">💾 設定を保存</button>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- TODO追加モーダル -->
+<div class="overlay" id="todo-modal">
+  <div class="modal" style="width:500px;">
+    <div class="modal-hdr">
+      <div class="modal-title">✅ タスク追加</div>
+      <button class="modal-close" onclick="closeTodoModal()">✕</button>
+    </div>
+    <div class="fg mb-16"><label>タスク内容 *</label><input id="tm-title" placeholder="山田様に電話確認"/></div>
+    <div class="form-grid">
+      <div class="fg"><label>カテゴリ</label>
+        <select id="tm-cat">
+          <option value="call">📞 電話・連絡</option>
+          <option value="visit">🚗 訪問・内覧</option>
+          <option value="doc">📄 書類・資料</option>
+          <option value="other">📝 その他</option>
+        </select>
+      </div>
+      <div class="fg"><label>期日</label><input id="tm-date" type="date"/></div>
+      <div class="fg"><label>優先度</label>
+        <select id="tm-priority">
+          <option value="high">🔴 緊急</option>
+          <option value="med" selected>🟡 通常</option>
+          <option value="low">🟢 低</option>
+        </select>
+      </div>
+      <div class="fg"><label>関連顧客</label>
+        <select id="tm-cust"><option value="">なし</option></select>
+      </div>
+    </div>
+    <div class="fg mb-16"><label>メモ</label><textarea id="tm-memo" style="height:60px;" placeholder="詳細メモ"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeTodoModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveTodo()">💾 追加</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════
+let cfg={name:"山田 太郎",role:"宅建士",company:"",tel:"",email:"",apiKey:"",gasUrl:""};
+try{const s=localStorage.getItem("re_pc_cfg");if(s)cfg={...cfg,...JSON.parse(s)};}catch(e){}
+
+function saveCfg(){try{localStorage.setItem("re_pc_cfg",JSON.stringify(cfg));}catch(e){}}
+
+function loadDB(key,def){try{const s=localStorage.getItem(key);return s?JSON.parse(s):def;}catch(e){return def;}}
+function saveDB(key,data){try{localStorage.setItem(key,JSON.stringify(data));}catch(e){}}
+
+let props=loadDB("re_pc_props",[
+  // ── テナント物件（5件）──
+  {id:1,name:"カラオケマッシュ文京台跡 A区画",category:"tenant",addr:"江別市文京台42-7",station:"JR函館本線 森林公園駅",walk:15,area:103.31,tsubo:31.3,rent:200000,hosho:3,yoto:"近隣商業地域",structure:"S造平家建",built:"S63年（1988年）",parking:3,parkingFee:"無料",features:["路面店舗","除排雪貸主対応","保証会社必須"],biz:["飲食","物販","サービス","事務所"],status:"vacant",delivery:"相談（工事完了後）",owner:"田中 オーナー",torihiki:"媒介",memo:"現在間仕切り＋WC施工工事中にて完了後の引渡し。床工事は貸主指定業者有。"},
+  {id:2,name:"札幌駅前テナント 2F",category:"tenant",addr:"札幌市中央区北3条西3丁目",station:"JR札幌駅",walk:3,area:85,tsubo:25.7,rent:350000,hosho:3,yoto:"商業地域",structure:"RC造",built:"H8年（1996年）",parking:0,parkingFee:"なし",features:["路面店舗","看板設置可","深夜営業可"],biz:["飲食","物販","サービス"],status:"vacant",delivery:"即入居可",owner:"山田ビル管理",torihiki:"媒介",memo:"2階路面に面した視認性抜群の立地。"},
+  {id:3,name:"大通公園前路面テナント",category:"tenant",addr:"札幌市中央区大通西4丁目",station:"地下鉄大通駅",walk:1,area:62,tsubo:18.8,rent:280000,hosho:6,yoto:"商業地域",structure:"RC造",built:"H3年（1991年）",parking:0,parkingFee:"なし",features:["路面店舗","角地","看板設置可","保証会社必須"],biz:["飲食","物販","美容","サービス"],status:"nego",delivery:"相談",owner:"大通開発株式会社",torihiki:"媒介",memo:"大通公園に面した希少な路面区画。"},
+  {id:4,name:"豊平区平岸テナントビル 1F",category:"tenant",addr:"札幌市豊平区平岸1条4丁目",station:"地下鉄南北線 平岸駅",walk:4,area:45,tsubo:13.6,rent:98000,hosho:3,yoto:"近隣商業地域",structure:"RC造",built:"H12年（2000年）",parking:2,parkingFee:"無料",features:["路面店舗","除排雪貸主対応","スケルトン"],biz:["飲食","美容","物販","サービス","学習塾"],status:"vacant",delivery:"即入居可",owner:"鈴木 一郎",torihiki:"媒介",memo:"スケルトン渡し。小規模店舗に最適。"},
+  {id:5,name:"すすきのエンターテイメントビル 3F",category:"tenant",addr:"札幌市中央区南5条西3丁目",station:"地下鉄南北線 すすきの駅",walk:2,area:120,tsubo:36.3,rent:420000,hosho:6,yoto:"商業地域",structure:"SRC造",built:"H1年（1989年）",parking:0,parkingFee:"なし",features:["深夜営業可","看板設置可","保証会社必須","24時間可"],biz:["飲食（深夜）","カラオケ","エンタメ","サービス"],status:"vacant",delivery:"相談",owner:"すすきの興行株式会社",torihiki:"媒介",memo:"深夜営業可能。飲食・カラオケ等エンタメ系に最適。"},
+  // ── 売買物件（5件）──
+  {id:6,name:"江別市野幌 商業用地",category:"sale",addr:"江別市野幌町25番地",station:"JR函館本線 野幌駅",walk:8,area:528,tsubo:159.7,price:3200,land:528,structure:"",built:"",parking:10,parkingFee:"",yoto:"近隣商業地域",kenpei:80,yoseki:200,features:["角地","国道沿い","更地"],biz:[],status:"vacant",delivery:"即引渡し可",owner:"江別市",torihiki:"媒介",memo:"国道12号線沿いの整形地。更地渡し。大型商業施設の出店に好適。"},
+  {id:7,name:"札幌市白石区 事務所ビル",category:"sale",addr:"札幌市白石区東札幌2条6丁目",station:"地下鉄東西線 南郷7丁目駅",walk:6,area:342,tsubo:103.5,price:8500,land:210,structure:"RC造3階建",built:"H7年（1995年）",parking:8,parkingFee:"",yoto:"近隣商業地域",kenpei:60,yoseki:200,features:["駐車場"],biz:[],status:"vacant",delivery:"相談",owner:"株式会社東札幌開発",torihiki:"媒介",memo:"1〜3階を全棟売却。現在テナント収益物件として稼働中。"},
+  {id:8,name:"小樽市 海沿い倉庫・店舗",category:"sale",addr:"小樽市色内1丁目8番地",station:"JR函館本線 小樽駅",walk:12,area:198,tsubo:59.9,price:4800,land:245,structure:"木造2階建",built:"S45年（1970年）",parking:3,parkingFee:"",yoto:"商業地域",kenpei:80,yoseki:400,features:["路面店舗","角地","国道沿い"],biz:[],status:"vacant",delivery:"相談",owner:"小樽物産株式会社",torihiki:"媒介",memo:"小樽運河沿い。観光客が多く集まるエリア。リノベーション向き。"},
+  {id:9,name:"北広島市 ロードサイド物件",category:"sale",addr:"北広島市共栄353番地",station:"JR千歳線 北広島駅",walk:20,area:820,tsubo:248.1,price:5600,land:820,structure:"S造平家建",built:"H10年（1998年）",parking:30,parkingFee:"",yoto:"準工業地域",kenpei:60,yoseki:200,features:["大型駐車場","国道沿い","幹線道路沿い"],biz:[],status:"vacant",delivery:"即引渡し可",owner:"北海道開発合同会社",torihiki:"媒介",memo:"R36沿いの大型ロードサイド物件。大型チェーン店の出店に最適。"},
+  {id:10,name:"恵庭市 食品工場・倉庫付き物件",category:"sale",addr:"恵庭市戸磯542番地",station:"JR千歳線 恵庭駅",walk:25,area:1250,tsubo:378.1,price:9800,land:1800,structure:"S造2階建",built:"H5年（1993年）",parking:20,parkingFee:"",yoto:"準工業地域",kenpei:60,yoseki:200,features:["大型駐車場","大型換気","3相200V"],biz:[],status:"vacant",delivery:"相談",owner:"北海食品工業株式会社",torihiki:"媒介",memo:"冷凍・冷蔵設備あり。食品加工・物流倉庫として最適。"},
+]);
+let custs=loadDB("re_pc_custs",[
+  {id:1,name:"田中 商事",tel:"090-1234-5678",email:"",urg:"h",category:"tenant",status:"物件案内中",area:"江別市・北広島市",areaMin:80,areaMax:200,tsubo:40,parking:10,rentMax:300000,tankaMax:8000,biz:["飲食（一般）"],must:["駐車場必須","路面必須"],memo:"コンビニ・飲食のFCを検討中。大型駐車場必須。"},
+  {id:2,name:"佐藤 株式会社",tel:"011-234-5678",email:"",urg:"m",category:"tenant",status:"条件確認中",area:"札幌市中央区",areaMin:50,areaMax:120,tsubo:25,parking:2,rentMax:400000,tankaMax:10000,biz:["事務所","クリニック"],must:["バリアフリー"],memo:"歯科クリニック開業予定。1階路面希望。"},
+]);
+let todos=loadDB("re_pc_todos",[
+  {id:1,title:"田中商事に物件A区画の詳細資料を送付",cat:"doc",date:new Date().toISOString().slice(0,10),priority:"high",cust:"田中 商事",memo:"間取り図・賃料計算書を添付",done:false},
+  {id:2,title:"佐藤株式会社と内覧日程を調整",cat:"call",date:new Date().toISOString().slice(0,10),priority:"med",cust:"佐藤 株式会社",memo:"",done:false},
+  {id:3,title:"月次レポートの作成",cat:"doc",date:new Date(Date.now()+86400000*3).toISOString().slice(0,10),priority:"low",cust:"",memo:"",done:false},
+]);
+
+function fmtMoney(n){if(!n)return"−";return Number(n).toLocaleString()+"円";}
+function fmtDate(s){if(!s)return"−";const d=new Date(s+"T00:00:00");return(d.getMonth()+1)+"月"+d.getDate()+"日";}
+function today(){return new Date().toISOString().slice(0,10);}
+function isToday(d){return d===today();}
+function isThisWeek(d){const now=Date.now();const t=new Date(d+"T00:00:00").getTime();return t>=now&&t<=now+86400000*6;}
+function isPast(d){return d<today();}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+const PAGE_TITLES={
+  dashboard:"ダッシュボード",todo:"TODOリスト",
+  props:"物件一覧","props-tenant":"テナント物件一覧","props-sale":"売買物件一覧",
+  "prop-new":"物件登録","prop-map":"物件資料","prop-sheet-page":"物件資料",
+  custs:"顧客一覧","cust-new":"顧客登録","cust-edit":"顧客情報編集",
+  matching:"マッチング",
+  "ai-doc":"物件資料AI作成","ai-contract":"契約書AI作成",settings:"設定"
+};
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".sb-item").forEach(s=>s.classList.remove("active"));
+  const pg=document.getElementById("page-"+id);
+  if(pg)pg.classList.add("active");
+  document.querySelectorAll(`.sb-item[onclick*="'${id}'"]`).forEach(s=>s.classList.add("active"));
+  document.getElementById("tb-title").textContent=PAGE_TITLES[id]||id;
+  // 初期化
+  if(id==="dashboard")renderDashboard();
+  else if(id==="todo")renderTodos();
+  else if(id==="props"||id==="props-all")renderProps();
+  else if(id==="props-tenant"){renderTenantProps();}
+  else if(id==="props-sale"){renderSaleProps();}
+  else if(id==="custs")renderCusts();
+  else if(id==="cust-edit"){/* editCust呼び出し元で処理 */}
+  else if(id==="matching")renderMatching();
+  else if(id==="prop-map"||id==="prop-sheet-page")renderPropSheetPage();
+  else if(id==="prop-new")setTimeout(()=>switchPropCategory("tenant"),50);
+  else if(id==="ai-doc")initAiDoc();
+  else if(id==="settings")loadSettings();
+}
+function toast(msg,ms=2500){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),ms);}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard(){
+  document.getElementById("stat-props").textContent=props.length;
+  document.getElementById("stat-custs").textContent=custs.length;
+  const undone=todos.filter(t=>!t.done);
+  document.getElementById("stat-todo").textContent=undone.length;
+  document.getElementById("sb-todo-cnt").textContent=undone.length;
+  const matchCnt=custs.filter(c=>props.some(p=>matchScore(p,c)>0)).length;
+  document.getElementById("stat-match").textContent=matchCnt;
+  // TODO preview
+  const todayTodos=undone.filter(t=>isToday(t.date)||isPast(t.date)).slice(0,5);
+  const el=document.getElementById("dash-todo-list");
+  if(todayTodos.length===0){el.innerHTML='<div style="color:var(--ink3);font-size:13px;padding:12px 0;">本日のタスクはありません ✅</div>';return;}
+  el.innerHTML=todayTodos.map(t=>`
+    <div class="todo-item ${isPast(t.date)&&!isToday(t.date)?"todo-urgent":"todo-today"}">
+      <div class="todo-check" onclick="toggleTodo(${t.id})"></div>
+      <div class="todo-body">
+        <div class="todo-title">${t.title}</div>
+        <div class="todo-meta">${t.cust?'<span>👤 '+t.cust+'</span>':''}<span>📅 ${fmtDate(t.date)}</span></div>
+      </div>
+    </div>`).join("");
+  // Props preview
+  const el2=document.getElementById("dash-prop-list");
+  el2.innerHTML=props.slice(0,4).map(p=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;font-weight:700;">${p.name}</div>
+        <div style="font-size:11px;color:var(--ink3);">${p.addr}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;font-weight:800;color:var(--orange);">${fmtMoney(p.rent)}</div>
+        <span class="badge ${p.status==="vacant"?"badge-green":p.status==="nego"?"badge-orange":"badge-gray"}">${p.status==="vacant"?"空室":p.status==="nego"?"商談中":"成約"}</span>
+      </div>
+    </div>`).join("");
+}
+
+// ══════════════════════════════════════════
+// TODO
+// ══════════════════════════════════════════
+function renderTodos(){
+  const urgent=todos.filter(t=>!t.done&&(t.priority==="high"||isPast(t.date)||isToday(t.date)));
+  const week=todos.filter(t=>!t.done&&!urgent.includes(t)&&isThisWeek(t.date));
+  const later=todos.filter(t=>!t.done&&!urgent.includes(t)&&!week.includes(t));
+  const done=todos.filter(t=>t.done).slice(0,10);
+  const render=(list)=>list.length===0?'<div style="color:var(--ink3);font-size:13px;padding:8px 0;">なし</div>':list.map(t=>todoCard(t)).join("");
+  document.getElementById("todo-urgent").innerHTML=render(urgent);
+  document.getElementById("todo-week").innerHTML=render(week);
+  document.getElementById("todo-later").innerHTML=render(later);
+  document.getElementById("todo-done").innerHTML=render(done);
+  document.getElementById("sb-todo-cnt").textContent=todos.filter(t=>!t.done).length;
+}
+function todoCard(t){
+  const catIcon={call:"📞",visit:"🚗",doc:"📄",other:"📝"}[t.cat]||"📝";
+  const priColor={high:"var(--red)",med:"var(--orange)",low:"var(--green)"}[t.priority]||"var(--border)";
+  return`<div class="todo-item ${t.done?"done":""}" style="border-left:3px solid ${t.done?"var(--border)":priColor};padding-left:10px;">
+    <div class="todo-check" onclick="toggleTodo(${t.id})"></div>
+    <div class="todo-body">
+      <div class="todo-title">${catIcon} ${t.title}</div>
+      <div class="todo-meta">
+        <span>📅 ${fmtDate(t.date)}</span>
+        ${t.cust?`<span>👤 ${t.cust}</span>`:""}
+        ${t.memo?`<span>📝 ${t.memo}</span>`:""}
+      </div>
+    </div>
+    <button onclick="deleteTodo(${t.id})" style="background:none;border:none;color:var(--ink3);cursor:pointer;font-size:14px;padding:4px;">🗑️</button>
+  </div>`;
+}
+function toggleTodo(id){const t=todos.find(x=>x.id===id);if(!t)return;t.done=!t.done;saveDB("re_pc_todos",todos);renderTodos();renderDashboard();toast(t.done?"✅ 完了！":"↩️ 未完了に戻しました");}
+function deleteTodo(id){if(!confirm("削除しますか？"))return;todos=todos.filter(t=>t.id!==id);saveDB("re_pc_todos",todos);renderTodos();renderDashboard();}
+function openTodoModal(){
+  document.getElementById("tm-title").value="";
+  document.getElementById("tm-date").value=today();
+  document.getElementById("tm-memo").value="";
+  // 顧客リスト
+  const sel=document.getElementById("tm-cust");
+  sel.innerHTML='<option value="">なし</option>'+custs.map(c=>`<option>${c.name}</option>`).join("");
+  document.getElementById("todo-modal").classList.add("open");
+}
+function closeTodoModal(){document.getElementById("todo-modal").classList.remove("open");}
+function saveTodo(){
+  const title=document.getElementById("tm-title").value.trim();
+  if(!title){toast("⚠️ タスク内容を入力してください");return;}
+  todos.push({id:Date.now(),title,cat:document.getElementById("tm-cat").value,date:document.getElementById("tm-date").value,priority:document.getElementById("tm-priority").value,cust:document.getElementById("tm-cust").value,memo:document.getElementById("tm-memo").value.trim(),done:false});
+  saveDB("re_pc_todos",todos);closeTodoModal();renderTodos();renderDashboard();toast("✅ タスクを追加しました");
+}
+
+// ══════════════════════════════════════════
+// PROPS
+// ══════════════════════════════════════════
+
+// ══════════════════════════════════════════
+// 物件カテゴリ切り替え
+// ══════════════════════════════════════════
+function switchPropCategory(cat){
+  document.getElementById("pn-category").value=cat;
+  const isTenant=cat==="tenant";
+  // タブスタイル
+  document.getElementById("pn-tab-tenant").style.background=isTenant?"var(--accent)":"var(--surface2)";
+  document.getElementById("pn-tab-tenant").style.color=isTenant?"#fff":"var(--ink3)";
+  document.getElementById("pn-tab-sale").style.background=!isTenant?"var(--orange)":"var(--surface2)";
+  document.getElementById("pn-tab-sale").style.color=!isTenant?"#fff":"var(--ink3)";
+  // セクション表示切替
+  document.getElementById("pn-tenant-rent-section").style.display=isTenant?"":"none";
+  document.getElementById("pn-sale-price-section").style.display=!isTenant?"":"none";
+  document.getElementById("pn-tenant-biz-section").style.display=isTenant?"":"none";
+  document.getElementById("pn-sale-detail-section").style.display=!isTenant?"":"none";
+}
+
+function openPropNewModal(cat){
+  showPage("prop-new");
+  setTimeout(()=>switchPropCategory(cat||"tenant"),50);
+}
+
+// ══════════════════════════════════════════
+// テナント・売買 別一覧
+// ══════════════════════════════════════════
+
+// ══════════════════════════════════════════
+// 印刷・PDF・CSV 出力関数群
+// ══════════════════════════════════════════
+
+// ── テナント一覧 印刷 ────────────────────────────────────────────────
+
+// ── テナント一覧 PDF出力（印刷→PDF保存） ────────────────────────────
+
+// ── テナント一覧 CSV出力 ─────────────────────────────────────────────
+
+// ── マップページ 印刷 ────────────────────────────────────────────────
+
+// ── マップページ：現在表示中の物件資料PDF ────────────────────────────
+function exportCurrentSheetPDF(){
+  if(!currentSheetPropId){
+    toast("⚠️ まず物件リストから物件を選択してください");
+    return;
+  }
+  exportPropPDF();
+}
+
+// ── 全物件CSV出力 ────────────────────────────────────────────────────
+
+// ── prop-sheet 印刷（資料のみ） ──────────────────────────────────────
+
+// ══════════════════════════════════════════
+// チェック選択・一括PDF印刷
+// ══════════════════════════════════════════
+
+function updateCheckCount(){
+  const checked=document.querySelectorAll(".prop-check:checked");
+  const cnt=checked.length;
+  const label=document.getElementById("checked-count-label");
+  const btnP=document.getElementById("btn-print-checked");
+  const btnPDF=document.getElementById("btn-pdf-checked");
+  const counter=document.getElementById("checked-count");
+  if(counter)counter.textContent=cnt;
+  if(label)label.style.display=cnt>0?"":"none";
+  if(btnP)btnP.style.display=cnt>0?"":"none";
+  if(btnPDF)btnPDF.style.display=cnt>0?"":"none";
+}
+
+function toggleCheckAll(checked){
+  const boxes=document.querySelectorAll(".prop-check");
+  const master=document.getElementById("check-all-tenant");
+  // 引数なし（ボタン押下）の場合はトグル
+  const newState=(checked!==undefined)?checked:!(master&&master.checked);
+  boxes.forEach(function(b){b.checked=newState;});
+  if(master)master.checked=newState;
+  updateCheckCount();
+}
+
+// チェックした物件を宅商開発スタイルで縦に並べてPDF/印刷
+function printCheckedProps(){
+  const checked=[...document.querySelectorAll(".prop-check:checked")];
+  if(checked.length===0){toast("⚠️ 物件にチェックを入れてください");return;}
+
+  const selectedProps=checked.map(function(cb){
+    return props.find(function(p){return p.id==cb.dataset.id;});
+  }).filter(Boolean);
+
+  if(selectedProps.length===0){toast("⚠️ 物件データが見つかりません");return;}
+
+  // 各物件の資料HTML（宅商開発スタイル）を生成して縦に並べる
+  function ir(label,value){
+    return "<tr>"
+      +"<td style='width:76px;padding:3px 6px;font-size:10px;font-weight:700;"
+      +"color:#444;background:#f5f5f5;border:1px solid #ccc;white-space:nowrap;'>■ "+label+"</td>"
+      +"<td style='padding:3px 6px;font-size:10px;color:#222;border:1px solid #ccc;'>"+(value||"−")+"</td>"
+      +"</tr>";
+  }
+
+  var styleTag="<"+"style"+">";
+  var styleEnd="<"+"/style"+">";
+
+  var sheetsHtml=selectedProps.map(function(p,idx){
+    var tanka=p.rent&&p.tsubo?Math.round(p.rent/p.tsubo).toLocaleString()+"円/坪":"−";
+    var bizStr=(p.biz||[]).join("、")||"業種相談";
+    var feats=p.features||[];
+    var mapUrl="https://maps.google.com/maps?q="+encodeURIComponent(p.addr||"")+"&output=embed&z=16";
+
+    var rows=[
+      ir("所在地",p.addr),
+      ir("契約面積",p.area+"㎡（"+p.tsubo+"坪）"),
+      ir("賃料",Number(p.rent||0).toLocaleString()+"円（税別）"),
+      ir("坪単価",tanka),
+      ir("保証金",(p.hosho||"−")+"ヶ月"),
+      ir("建物",(p.structure||"")+" "+(p.built||"")),
+      ir("駐車場",(p.parking||0)+"台 "+(p.parkingFee||"")),
+      ir("現状",p.status==="vacant"?"空き":"商談中"),
+      ir("引渡し",p.delivery||"相談"),
+      ir("用途地域",p.yoto||"−"),
+      ir("取引態様",p.torihiki||"媒介"),
+    ].join("");
+
+    var featHtml=feats.length>0
+      ?"<div style='padding:5px 8px;font-size:10px;color:#444;line-height:1.8;border-bottom:1px solid #eee;'>"
+        +"<strong>特徴・特記事項：</strong><br>"
+        +feats.map(function(f){return "・"+f;}).join("　")
+        +"</div>"
+      :"";
+    var memoHtml=p.memo
+      ?"<div style='padding:5px 8px;font-size:10px;color:#333;line-height:1.7;border-bottom:1px solid #eee;'>"+p.memo+"</div>"
+      :"";
+    var pageBreak=idx<selectedProps.length-1?"page-break-after:always;":"";
+
+    return "<div style='width:100%;"+pageBreak+"margin-bottom:16px;'>"
+      // ヘッダー
+      +"<div style='background:#1A1F2E;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;'>"
+        +"<div>"
+          +"<div style='font-size:10px;letter-spacing:2px;opacity:.65;margin-bottom:3px;'>"+(p.category==="tenant"?"路面貸テナント":"売買物件")+"</div>"
+          +"<div style='font-size:18px;font-weight:900;'>"+p.name+"</div>"
+          +(p.station?"<div style='font-size:10px;opacity:.75;margin-top:3px;'>"+p.station+" 徒歩"+(p.walk||"")+"分</div>":"")
+        +"</div>"
+        +"<div style='text-align:right;'>"
+          +"<div style='font-size:9px;opacity:.6;'>賃料（税別）</div>"
+          +"<div style='font-size:25px;font-weight:900;color:#FCD34D;line-height:1.1;'>"+Number(p.rent||0).toLocaleString()+" <span style='font-size:15px;'>円</span></div>"
+          +"<div style='font-size:9px;color:rgba(255,255,255,.65);'>月額・税別</div>"
+        +"</div>"
+      +"</div>"
+      // アピール帯
+      +"<div style='background:#1A56DB;color:#fff;text-align:center;padding:6px;font-size:12px;font-weight:800;letter-spacing:.5px;'>★ "+(p.memo&&p.memo.length<30?p.memo:p.name)+" ★</div>"
+      // 本文
+      +"<div style='display:flex;border:1px solid #ccc;border-top:none;'>"
+        // 左: 概要
+        +"<div style='width:40%;border-right:1px solid #ccc;display:flex;flex-direction:column;'>"
+          +"<div style='font-size:10px;font-weight:800;background:#eee;padding:3px 7px;border-bottom:1px solid #ccc;'>■ 物件概要</div>"
+          +"<table style='width:100%;border-collapse:collapse;'><tbody>"+rows+"</tbody></table>"
+          +"<div style='padding:4px 7px;font-size:10px;color:#333;line-height:1.7;border-bottom:1px solid #eee;'><strong>対応業種：</strong>"+bizStr+"</div>"
+          +featHtml+memoHtml
+          +"<div style='padding:4px 7px;font-size:10px;background:#fffbe6;border-bottom:1px solid #eee;'>【客付会社様】手数料：賃料１ヶ月分＋税</div>"
+        +"</div>"
+        // 右: 地図（大きく）
+        +"<div style='width:60%;display:flex;flex-direction:column;min-height:320px;'>"
+          +"<div style='font-size:10px;font-weight:800;background:#eee;padding:3px 7px;border-bottom:1px solid #ccc;'>■ 周辺地図・現地</div>"
+          +"<div style='flex:1;overflow:hidden;min-height:290px;'>"
+            +"<iframe src='"+mapUrl+"' style='width:100%;height:100%;min-height:290px;border:none;display:block;' allowfullscreen loading='lazy'></iframe>"
+          +"</div>"
+        +"</div>"
+      +"</div>"
+      // フッター
+      +"<div style='background:#f5f5f5;border:1px solid #ccc;border-top:none;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#666;'>"
+        +"<div>情報公開日："+new Date().toLocaleDateString("ja-JP")+"<br>取引態様："+(p.torihiki||"媒介")+"</div>"
+        +"<div style='text-align:center;'><div style='font-size:13px;font-weight:800;color:#1A1F2E;'>"+(cfg.company||"")+"</div>"
+          +"<div style='font-size:10px;'>TEL "+(cfg.tel||"")+"　担当: "+(cfg.name||"")+"</div>"
+        +"</div>"
+        +"<div style='text-align:right;'>担当<br><span style='font-size:14px;font-weight:800;color:#1A1F2E;'>"+(cfg.name||"")+"</span></div>"
+      +"</div>"
+    +"</div>";
+  }).join("<div style='height:8px;'></div>");
+
+  var dateStr=new Date().toLocaleDateString("ja-JP");
+  var html="<!DOCTYPE html><html lang='ja'><head><meta charset='UTF-8'>"
+    +"<title>物件資料一括（"+selectedProps.length+"件）</title>"
+    +styleTag
+    +"*{margin:0;padding:0;box-sizing:border-box;}"
+    +"body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#fff;padding:8mm;}"
+    +"@page{size:A4 portrait;margin:8mm;}"
+    +"@media print{"
+      +"body{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:0;}"
+      +"#print-bar{display:none !important;}"
+      +".page-break{page-break-after:always;}"
+    +"}"
+    +styleEnd
+    +"</head><body>"
+    // 固定印刷バー（印刷時は非表示）
+    +"<div id='print-bar' style='"
+      +"position:fixed;top:0;left:0;right:0;z-index:9999;"
+      +"background:#1A1F2E;color:#fff;"
+      +"padding:10px 20px;display:flex;align-items:center;justify-content:space-between;"
+      +"box-shadow:0 2px 10px rgba(0,0,0,.4);"
+      +"font-family:Hiragino Sans,Yu Gothic,sans-serif;"
+    +"'>"
+      +"<div style='display:flex;align-items:center;gap:12px;'>"
+        +"<span style='font-size:13px;font-weight:700;opacity:.8;'>📋 物件資料</span>"
+        +"<span id='sheet-count' style='background:rgba(255,255,255,.15);border-radius:12px;padding:2px 10px;font-size:12px;font-weight:700;'>"
+          +selectedProps.length+"件"
+        +"</span>"
+      +"</div>"
+      +"<div style='display:flex;gap:8px;'>"
+        +"<button onclick='window.print()' style='"
+          +"padding:8px 20px;border:none;border-radius:6px;"
+          +"background:#1A56DB;color:#fff;"
+          +"font-size:14px;font-weight:800;cursor:pointer;"
+          +"font-family:Hiragino Sans,Yu Gothic,sans-serif;"
+          +"display:flex;align-items:center;gap:6px;"
+        +"'>🖨️ &nbsp;印刷 / PDF保存</button>"
+        +"<button onclick='window.close()' style='"
+          +"padding:8px 16px;border:1px solid rgba(255,255,255,.3);border-radius:6px;"
+          +"background:transparent;color:rgba(255,255,255,.8);"
+          +"font-size:13px;font-weight:700;cursor:pointer;"
+          +"font-family:Hiragino Sans,Yu Gothic,sans-serif;"
+        +"'>✕ &nbsp;閉じる</button>"
+      +"</div>"
+    +"</div>"
+    // 印刷バー分のスペーサー
+    +"<div style='height:52px;'></div>"
+    +sheetsHtml
+    +"</body></html>";
+
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var win=window.open(url,"_blank");
+  if(win){
+    win.onload=function(){
+      // 印刷バーのボタンで手動印刷
+    };
+    setTimeout(function(){URL.revokeObjectURL(url);},120000);
+    toast("📄 "+selectedProps.length+"件の物件資料を開きました。印刷→PDFで保存できます。");
+  }else{
+    var a=document.createElement("a");
+    a.href=url;
+    a.download="物件資料_"+dateStr+"_"+selectedProps.length+"件.html";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},2000);
+    toast("📄 ダウンロードしました。ブラウザで開いて印刷→PDFで保存できます。");
+  }
+}
+function renderTenantProps(){
+  const filter=document.getElementById("tenant-status-filter")?.value||"all";
+  const list=props.filter(p=>p.category==="tenant"&&(filter==="all"||p.status===filter));
+  const tanka=(p)=>p.rent&&p.tsubo?Math.round(p.rent/p.tsubo).toLocaleString()+"円":"−";
+  const stBadge=(s)=>({vacant:"<span class='badge badge-green'>空室</span>",nego:"<span class='badge badge-orange'>商談中</span>",done:"<span class='badge badge-gray'>成約済み</span>",private:"<span class='badge badge-gray'>非公開</span>"})[s]||"";
+  document.getElementById("tenant-prop-tbody").innerHTML=list.map(p=>`
+    <tr>
+      <td style="text-align:center;"><input type="checkbox" class="prop-check" data-id="${p.id}" onchange="updateCheckCount()" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent);"/></td>
+      <td class="td-name">${p.name}</td>
+      <td style="font-size:12px;">${p.addr}</td>
+      <td>${p.area||"−"}㎡<br><span class="text-xs text-muted">${p.tsubo||"−"}坪</span></td>
+      <td class="td-price">${Number(p.rent||0).toLocaleString()}円<br><span class="text-xs text-muted">月額・税別</span></td>
+      <td style="font-size:12px;">${tanka(p)}/坪</td>
+      <td><span class="tag">${p.yoto||"−"}</span></td>
+      <td style="font-size:12px;">${p.parking||0}台<br><span class="text-xs text-muted">${p.parkingFee||""}</span></td>
+      <td style="font-size:11px;">${(p.biz||[]).slice(0,2).join("・")||"−"}</td>
+      <td>${stBadge(p.status)}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="viewPropSheet(${p.id})">📋 資料</button>
+        <button class="btn btn-sm btn-secondary" onclick="printSingleProp(${p.id})">🖨️ 印刷</button>
+        <button class="btn btn-sm btn-primary" onclick="quickExportPDF(${p.id})">📄 PDF</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProp(${p.id})">削除</button>
+      </td>
+    </tr>`).join("")||'<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--ink3);">テナント物件がありません</td></tr>';
+}
+
+function renderSaleProps(){
+  const filter=document.getElementById("sale-status-filter")?.value||"all";
+  const list=props.filter(p=>p.category==="sale"&&(filter==="all"||p.status===filter));
+  const tanka=(p)=>p.price&&p.tsubo?Math.round(p.price/p.tsubo).toLocaleString()+"万円":"−";
+  const stBadge=(s)=>({vacant:"<span class='badge badge-green'>販売中</span>",nego:"<span class='badge badge-orange'>商談中</span>",done:"<span class='badge badge-gray'>成約済み</span>"})[s]||"";
+  document.getElementById("sale-prop-tbody").innerHTML=list.map(p=>`
+    <tr>
+      <td class="td-name">${p.name}</td>
+      <td style="font-size:12px;">${p.addr}</td>
+      <td>${p.area||"−"}㎡<br><span class="text-xs text-muted">${p.tsubo||"−"}坪</span></td>
+      <td class="td-price">${Number(p.price||0).toLocaleString()}万円</td>
+      <td style="font-size:12px;">${tanka(p)}/坪</td>
+      <td><span class="tag">${p.yoto||"−"}</span></td>
+      <td style="font-size:12px;">${p.structure||"−"}</td>
+      <td style="font-size:12px;">${p.built||"−"}</td>
+      <td>${stBadge(p.status)}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="viewPropSheet(${p.id})">📋 資料</button>
+        <button class="btn btn-sm btn-secondary" onclick="printSingleProp(${p.id})">🖨️ 印刷</button>
+        <button class="btn btn-sm btn-primary" onclick="quickExportPDF(${p.id})">📄 PDF</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProp(${p.id})">削除</button>
+      </td>
+    </tr>`).join("")||'<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--ink3);">売買物件がありません</td></tr>';
+}
+
+// ══════════════════════════════════════════
+// 顧客編集・変更履歴
+// ══════════════════════════════════════════
+let editingCustId=null;
+
+function editCust(id){
+  editingCustId=id;
+  const cu=custs.find(x=>x.id===id);
+  if(!cu){toast("顧客が見つかりません");return;}
+  showPage("cust-edit");
+  // ヘッダー
+  document.getElementById("cust-edit-name-hdr").textContent=cu.name+" 様";
+  const urgLabel={h:"🔴 急ぎ",m:"🟠 通常",l:"🟢 余裕"};
+  const urgBadge={h:"badge-red",m:"badge-orange",l:"badge-green"};
+  document.getElementById("cust-edit-status-badge").innerHTML=
+    "<span class='badge "+urgBadge[cu.urg||"m"]+"'>"+urgLabel[cu.urg||"m"]+"</span>"+
+    " <span class='badge badge-gray'>"+cu.status+"</span>";
+  // フォーム値セット
+  const sv=(id,val)=>{const el=document.getElementById(id);if(el&&val!==undefined)el.value=val;};
+  sv("ce-name",cu.name);sv("ce-tel",cu.tel);sv("ce-email",cu.email);
+  sv("ce-urg",cu.urg||"m");sv("ce-category",cu.category||"tenant");sv("ce-status",cu.status||"初回問合せ");
+  sv("ce-area",cu.area);sv("ce-station",cu.station);
+  sv("ce-area-min",cu.areaMin);sv("ce-area-max",cu.areaMax);
+  sv("ce-rent-max",cu.rentMax);sv("ce-parking",cu.parking);
+  sv("ce-memo",cu.memo);
+  // チップ復元
+  document.querySelectorAll("#ce-biz .chip").forEach(b=>b.classList.toggle("sel",(cu.biz||[]).includes(b.dataset.v)));
+  document.querySelectorAll("#ce-must .chip").forEach(b=>b.classList.toggle("sel",(cu.must||[]).includes(b.dataset.v)));
+  // 変更履歴表示
+  renderCustHistory(cu);
+}
+
+function renderCustHistory(cu){
+  const el=document.getElementById("ce-history");
+  const history=cu.history||[];
+  if(history.length===0){
+    el.innerHTML='<div style="color:var(--ink3);padding:8px 0;">変更履歴はまだありません</div>';
+    return;
+  }
+  el.innerHTML=history.slice().reverse().map(h=>`
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:10px;color:var(--ink3);margin-bottom:3px;">${new Date(h.at).toLocaleString("ja-JP")}</div>
+      <div style="font-size:12px;color:var(--ink2);line-height:1.6;">${h.note}</div>
+    </div>`).join("");
+}
+
+function updateCust(){
+  const cu=custs.find(x=>x.id===editingCustId);
+  if(!cu){toast("顧客が見つかりません");return;}
+  const name=document.getElementById("ce-name")?.value?.trim();
+  if(!name){toast("⚠️ 顧客名を入力してください");return;}
+  // 変更前の値を記録
+  const changes=[];
+  if(cu.name!==name)changes.push("氏名: "+cu.name+" → "+name);
+  const newUrg=document.getElementById("ce-urg")?.value;
+  const urgLabelMap={h:"急ぎ",m:"通常",l:"余裕あり"};
+  if(cu.urg!==newUrg)changes.push("緊急度: "+urgLabelMap[cu.urg||"m"]+" → "+urgLabelMap[newUrg||"m"]);
+  const newStatus=document.getElementById("ce-status")?.value;
+  if(cu.status!==newStatus)changes.push("ステータス: "+(cu.status||"")+" → "+newStatus);
+  const newCat=document.getElementById("ce-category")?.value;
+  if(cu.category!==newCat)changes.push("希望種別: "+(cu.category==="tenant"?"テナント":"売買")+" → "+(newCat==="tenant"?"テナント":"売買"));
+  const newRentMax=parseInt(document.getElementById("ce-rent-max")?.value)||0;
+  if(cu.rentMax!==newRentMax)changes.push("賃料上限: "+Number(cu.rentMax||0).toLocaleString()+"円 → "+Number(newRentMax).toLocaleString()+"円");
+  const newBiz=[...document.querySelectorAll("#ce-biz .chip.sel")].map(b=>b.dataset.v);
+  const bizChanged=JSON.stringify(cu.biz||[])!==JSON.stringify(newBiz);
+  if(bizChanged)changes.push("業種: "+(cu.biz||[]).join("・")+" → "+newBiz.join("・"));
+  const newMemo=document.getElementById("ce-memo")?.value?.trim();
+  if(cu.memo!==newMemo&&newMemo)changes.push("メモ更新");
+  // 値を更新
+  Object.assign(cu,{
+    name,tel:document.getElementById("ce-tel")?.value?.trim()||"",
+    email:document.getElementById("ce-email")?.value?.trim()||"",
+    urg:newUrg,category:newCat,status:newStatus,
+    area:document.getElementById("ce-area")?.value?.trim()||"",
+    station:document.getElementById("ce-station")?.value?.trim()||"",
+    areaMin:parseInt(document.getElementById("ce-area-min")?.value)||0,
+    areaMax:parseInt(document.getElementById("ce-area-max")?.value)||0,
+    rentMax:newRentMax,
+    parking:parseInt(document.getElementById("ce-parking")?.value)||0,
+    biz:newBiz,
+    must:[...document.querySelectorAll("#ce-must .chip.sel")].map(b=>b.dataset.v),
+    memo:newMemo,
+    updatedAt:new Date().toISOString(),
+  });
+  // 変更履歴を追記
+  if(!cu.history)cu.history=[];
+  if(changes.length>0){
+    cu.history.push({at:new Date().toISOString(),note:changes.join(" / ")});
+  }
+  saveDB("re_pc_custs",custs);
+  renderCustHistory(cu);
+  // ヘッダー更新
+  document.getElementById("cust-edit-name-hdr").textContent=cu.name+" 様";
+  toast("✅ 顧客情報を更新しました");
+  setTimeout(()=>showPage("custs"),800);
+}
+
+function addCustMemo(){
+  const cu=custs.find(x=>x.id===editingCustId);
+  if(!cu)return;
+  const memo=document.getElementById("ce-new-memo")?.value?.trim();
+  if(!memo){toast("⚠️ メモを入力してください");return;}
+  if(!cu.history)cu.history=[];
+  cu.history.push({at:new Date().toISOString(),note:"📝 "+memo});
+  saveDB("re_pc_custs",custs);
+  document.getElementById("ce-new-memo").value="";
+  renderCustHistory(cu);
+  toast("✅ メモを追加しました");
+}
+
+let propFilter="all";
+function setPropFilter(f,btn){
+  propFilter=f;
+  document.querySelectorAll(".prop-filter-btn").forEach(b=>{b.classList.remove("active");b.style.background="";b.style.color="";});
+  btn.classList.add("active");btn.style.background="var(--accent)";btn.style.color="#fff";
+  renderProps();
+}
+function renderProps(){
+  const list=props.filter(p=>{
+    if(propFilter==="tenant")return p.category==="tenant";
+    if(propFilter==="sale")return p.category==="sale";
+    if(propFilter==="vacant")return p.status==="vacant";
+    return true;
+  });
+  document.getElementById("prop-tbody").innerHTML=list.map(p=>`
+    <tr>
+      <td class="td-name">${p.name}</td>
+      <td>${p.addr}</td>
+      <td><span class="badge ${p.category==="tenant"?"badge-blue":"badge-orange"}">${p.category==="tenant"?"テナント":"売買"}</span></td>
+      <td>${p.area||"−"}㎡<br><span class="text-xs text-muted">${p.tsubo||"−"}坪</span></td>
+      <td class="td-price">${fmtMoney(p.rent)}<br><span class="text-xs text-muted">月額（税別）</span></td>
+      <td>${p.rent&&p.tsubo?Math.round(p.rent/p.tsubo).toLocaleString()+"円":"−"}</td>
+      <td><span class="badge ${p.status==="vacant"?"badge-green":p.status==="nego"?"badge-orange":"badge-gray"}">${p.status==="vacant"?"空室":p.status==="nego"?"商談中":"成約済み"}</span></td>
+      <td><span class="tag">${p.yoto||"−"}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="viewPropSheet(${p.id})">📋 資料表示</button>
+        <button class="btn btn-sm btn-primary" onclick="quickExportPDF(${p.id})">📄 PDF</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProp(${p.id})">削除</button>
+      </td>
+    </tr>`).join("")||'<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--ink3);">物件がありません</td></tr>';
+}
+function saveProp(){
+  const name=document.getElementById("pn-name").value.trim();
+  if(!name){toast("⚠️ 物件名を入力してください");return;}
+  const feats=[...document.querySelectorAll("#pn-features .chip.sel")].map(b=>b.dataset.v);
+  const biz=[...document.querySelectorAll("#pn-biz .chip.sel")].map(b=>b.dataset.v);
+  const cat=document.getElementById("pn-category").value;
+  const p={id:Date.now(),name,category:cat,
+    addr:document.getElementById("pn-addr").value.trim(),
+    station:document.getElementById("pn-station").value.trim(),
+    walk:parseInt(document.getElementById("pn-walk").value)||0,
+    area:parseFloat(document.getElementById("pn-area").value)||0,
+    tsubo:parseFloat(document.getElementById("pn-tsubo").value)||0,
+    land:parseFloat(document.getElementById("pn-land")?.value)||0,
+    rent:cat==="tenant"?parseInt(document.getElementById("pn-rent").value)||0:0,
+    price:cat==="sale"?parseInt(document.getElementById("pn-price")?.value)||0:0,
+    hosho:parseInt(document.getElementById("pn-hosho")?.value)||0,
+    yoto:document.getElementById("pn-yoto").value,
+    structure:document.getElementById("pn-structure").value,
+    built:document.getElementById("pn-built").value.trim(),
+    parking:parseInt(document.getElementById("pn-parking").value)||0,
+    parkingFee:document.getElementById("pn-parking-fee").value,
+    features:feats,biz,
+    status:document.getElementById("pn-status").value,
+    delivery:document.getElementById("pn-delivery").value.trim(),
+    owner:document.getElementById("pn-owner").value.trim(),
+    torihiki:document.getElementById("pn-torihiki").value,
+    memo:document.getElementById("pn-memo").value.trim(),
+    registeredAt:new Date().toISOString(),
+  };
+  props.push(p);saveDB("re_pc_props",props);
+  toast("✅ 物件を登録しました");
+  if(cat==="tenant")showPage("props-tenant");
+  else showPage("props-sale");
+}
+function deleteProp(id){if(!confirm("削除しますか？"))return;props=props.filter(p=>p.id!==id);saveDB("re_pc_props",props);renderProps();toast("🗑️ 削除しました");}
+function editProp(id){toast("💡 編集機能は近日対応予定");}
+
+// 物件資料（PDF風）
+function viewPropSheet(id){
+  const p=props.find(x=>x.id===id);if(!p)return;
+  showPage("prop-sheet-page");
+  setTimeout(()=>{showPropSheet(p);},100);
+}
+function showPropSheet(p){
+  currentSheetPropId=p.id;
+  // アクションバーを表示
+  const actionBar=document.getElementById("sheet-action-bar");
+  const titleBar=document.getElementById("sheet-prop-title-bar");
+  const emptyState=document.getElementById("sheet-empty-state");
+  if(actionBar){actionBar.style.display="block";}
+  if(titleBar){titleBar.textContent=p.name;}
+  if(emptyState){emptyState.style.display="none";}
+  // リストのハイライト更新
+  document.querySelectorAll(".sheet-prop-card").forEach(card=>{
+    card.style.borderColor=card.dataset.id==p.id?"var(--accent)":"var(--border)";
+    card.style.background=card.dataset.id==p.id?"var(--accent2)":"#fff";
+  });
+  const el=document.getElementById("prop-sheet-area");
+  el.style.display="block";
+  const tanka=p.rent&&p.tsubo?Math.round(p.rent/p.tsubo).toLocaleString()+"円/坪":"−";
+  const bizStr=(p.biz||[]).join("、")||"業種相談";
+  const featStr=(p.features||[]).join("　");
+  document.getElementById("prop-sheet").innerHTML=`
+    <div class="prop-sheet-header">
+      <div>
+        <div class="prop-sheet-type">${p.category==="tenant"?"路面貸テナント":"売買物件"}</div>
+        <div class="prop-sheet-name">${p.name}</div>
+        ${p.station?`<div style="font-size:12px;opacity:.7;margin-top:4px;">${p.station} 徒歩${p.walk}分</div>`:""}
+      </div>
+      <div class="prop-sheet-price-block">
+        <div class="prop-sheet-price-label">賃料（税別）</div>
+        <div class="prop-sheet-price">${Number(p.rent).toLocaleString()} 円</div>
+      </div>
+    </div>
+    <div class="prop-sheet-body">
+      <div class="prop-sheet-col">
+        <div style="font-weight:800;font-size:13px;margin-bottom:10px;color:var(--ink);">物件概要</div>
+        ${row("所在地",p.addr)}
+        ${row("契約面積",p.area+"㎡（"+p.tsubo+"坪）")}
+        ${row("賃料",Number(p.rent).toLocaleString()+"円（税別）")}
+        ${row("坪単価",tanka)}
+        ${row("保証金",p.hosho+"ヶ月")}
+        ${row("建物",p.structure+" "+p.built)}
+        ${row("駐車場",p.parking+"台付"+p.parkingFee)}
+        ${row("現状","空き")}
+        ${row("引渡し",p.delivery||"相談")}
+        ${row("用途地域",p.yoto||"−")}
+        ${row("取引態様",p.torihiki||"媒介")}
+      </div>
+      <div class="prop-sheet-col">
+        <div style="font-weight:800;font-size:13px;margin-bottom:10px;">対応業種・特徴</div>
+        <div style="font-size:12px;color:var(--ink2);margin-bottom:12px;line-height:1.8;">${bizStr}</div>
+        ${featStr?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;">${(p.features||[]).map(f=>`<span class="tag">${f}</span>`).join("")}</div>`:""}
+        ${p.memo?`<div style="background:var(--surface);border-radius:6px;padding:10px;font-size:12px;color:var(--ink2);line-height:1.7;">${p.memo}</div>`:""}
+      </div>
+    </div>
+    <div class="prop-sheet-map">
+      <iframe src="https://maps.google.com/maps?q=${encodeURIComponent(p.addr)}&output=embed&z=16" style="width:100%;height:100%;border:none;"></iframe>
+    </div>
+    <div class="prop-sheet-footer">
+      <span>情報公開日：${new Date().toLocaleDateString("ja-JP")}</span>
+      <span>${cfg.company||""} ${cfg.name||""} TEL ${cfg.tel||""}</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-secondary" onclick="printPropSheetOnly()">🖨️ 印刷</button>
+        <button class="btn btn-sm btn-primary" onclick="exportPropPDF()">📄 PDF保存</button>
+        <button class="btn btn-sm btn-secondary" onclick="showPage('ai-doc')">✨ AI資料作成</button>
+      </div>
+    </div>`;
+}
+function row(label,value){return`<div class="prop-info-row"><div class="prop-info-label">${label}</div><div class="prop-info-value">${value||"−"}</div></div>`;}
+
+// 現在表示中の物件IDを保持
+let currentSheetPropId = null;
+
+function browserPrint(){window.print();}
+
+// Blob PDF出力（宅商開発スタイル）
+function exportPropPDF(){
+  if(!currentSheetPropId){toast("⚠️ まず物件資料を表示してください");return;}
+  const p=props.find(x=>x.id===currentSheetPropId);
+  if(!p)return;
+  buildAndDownloadPDF(p);
+}
+
+function printSingleProp(id){
+  const p=props.find(x=>x.id===id);
+  if(!p){toast("⚠️ 物件が見つかりません");return;}
+  // buildAndDownloadPDFと同じ処理だが印刷バーにテキストを設定
+  buildAndDownloadPDF(p);
+}
+
+function quickExportPDF(id){
+  const p=props.find(x=>x.id===id);
+  if(!p)return;
+  buildAndDownloadPDF(p);
+}
+
+function buildAndDownloadPDF(p){
+  const tanka=p.rent&&p.tsubo?Math.round(p.rent/p.tsubo).toLocaleString()+"円/坪":"−";
+  const bizStr=(p.biz||[]).join("、")||"業種相談";
+  const feats=p.features||[];
+  const dateStr=new Date().toLocaleDateString("ja-JP").replace(/\//g,".");
+  const companyName=cfg.company||"";
+  const staffName=cfg.name||"";
+  const staffTel=cfg.tel||"";
+  const staffEmail=cfg.email||"";
+  const mapUrl="https://maps.google.com/maps?q="+encodeURIComponent(p.addr||"")+"&output=embed&z=16";
+
+  function ir(label,value){
+    return "<tr>"
+      +"<td style='width:76px;padding:3px 6px;font-size:10px;font-weight:700;"
+      +"color:#444;background:#f5f5f5;border:1px solid #ccc;white-space:nowrap;'>■ "+label+"</td>"
+      +"<td style='padding:3px 6px;font-size:10px;color:#222;border:1px solid #ccc;'>"+(value||"−")+"</td>"
+      +"</tr>";
+  }
+
+  const rows=[
+    ir("所在地",p.addr),
+    ir("契約面積",p.area+"㎡（"+p.tsubo+"坪）"),
+    ir("賃料",Number(p.rent||0).toLocaleString()+"円（税別）"),
+    ir("坪単価",tanka),
+    ir("保証金",(p.hosho||"−")+"ヶ月"),
+    ir("建物",(p.structure||"")+" "+(p.built||"")),
+    ir("駐車場",(p.parking||0)+"台 "+(p.parkingFee||"")),
+    ir("現状",p.status==="vacant"?"空き":"商談中"),
+    ir("引渡し",p.delivery||"相談"),
+    ir("用途地域",p.yoto||"−"),
+    ir("取引態様",p.torihiki||"媒介"),
+  ].join("");
+
+  const featHtml=feats.length>0?"<div style='padding:5px 8px;font-size:10px;color:#444;line-height:1.7;border-bottom:1px solid #eee;'>"
+    +"<strong>特徴：</strong>"+feats.map(function(f){return "・"+f;}).join("　")
+    +"</div>":"";
+  const memoHtml=p.memo?"<div style='padding:5px 8px;font-size:10px;color:#333;line-height:1.7;border-bottom:1px solid #eee;'>"+p.memo+"</div>":"";
+
+  var styleTag="<"+"style"+">";
+  var styleEnd="<"+"/style"+">";
+  var scriptTag="<"+"script"+">";
+  var scriptEnd="<"+"/script"+">";
+
+  var html="<!DOCTYPE html><html lang='ja'><head><meta charset='UTF-8'>"
+    +"<title>"+p.name+"</title>"
+    +styleTag
+    +"*{margin:0;padding:0;box-sizing:border-box;}"
+    +"body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#fff;width:210mm;}"
+    +"@page{size:A4 portrait;margin:8mm;}"
+    +"@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;} #print-bar{display:none !important;}}"
+    +".hdr{background:#1A1F2E;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;}"
+    +".hdr .name{font-size:18px;font-weight:900;margin-bottom:3px;}"
+    +".hdr .type{font-size:10px;letter-spacing:2px;opacity:.65;margin-bottom:3px;}"
+    +".hdr .sta{font-size:10px;opacity:.75;}"
+    +".hdr .pr{text-align:right;}"
+    +".hdr .pr .lbl{font-size:9px;opacity:.6;}"
+    +".hdr .pr .val{font-size:25px;font-weight:900;color:#FCD34D;line-height:1.1;}"
+    +".hdr .pr .tax{font-size:9px;color:rgba(255,255,255,.65);}"
+    +".appeal{background:#1A56DB;color:#fff;text-align:center;padding:6px;font-size:12px;font-weight:800;}"
+    +".body{display:flex;border:1px solid #ccc;border-top:none;}"
+    +".col-l{width:40%;border-right:1px solid #ccc;display:flex;flex-direction:column;}"
+    +".col-r{width:60%;display:flex;flex-direction:column;min-height:380px;}"
+    +".sec{font-size:10px;font-weight:800;background:#eee;padding:3px 7px;border-bottom:1px solid #ccc;}"
+    +"table{width:100%;border-collapse:collapse;}"
+    +".biz{padding:4px 7px;font-size:10px;color:#333;line-height:1.7;border-bottom:1px solid #eee;}"
+    +".fee{padding:4px 7px;font-size:10px;background:#fffbe6;border-bottom:1px solid #eee;}"
+    +".map-wrap{flex:1;overflow:hidden;min-height:340px;}"
+    +".map-wrap iframe{width:100%;height:100%;border:none;display:block;}"
+    +".footer{background:#f5f5f5;border:1px solid #ccc;border-top:none;padding:6px 12px;"
+    +"display:flex;justify-content:space-between;align-items:center;}"
+    +".co{font-size:13px;font-weight:800;color:#1A1F2E;}"
+    +".disc{font-size:8px;color:#aaa;text-align:center;padding:3px;border-top:1px solid #eee;}"
+    +styleEnd
+    +"</head><body>"
+    +"<div id='print-bar' style='position:fixed;top:0;left:0;right:0;z-index:9999;background:#1A1F2E;color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.4);font-family:Hiragino Sans,Yu Gothic,sans-serif;'>"
+    +"<span style='font-size:13px;font-weight:700;opacity:.8;'>📋 物件資料<"+"/span>"
+    +"<div style='display:flex;gap:8px;'>"
+    +"<button onclick='window.print()' style='padding:8px 20px;border:none;border-radius:6px;background:#1A56DB;color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:Hiragino Sans,Yu Gothic,sans-serif;'>🖨️ &nbsp;印刷 / PDF保存<"+"/button>"
+    +"<button onclick='window.close()' style='padding:8px 16px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:transparent;color:rgba(255,255,255,.8);font-size:13px;font-weight:700;cursor:pointer;font-family:Hiragino Sans,Yu Gothic,sans-serif;'>✕ &nbsp;閉じる<"+"/button>"
+    +"<"+"/div><"+"/div>"
+    +"<div style='height:52px;'><"+"/div>"
+    +"<div class='hdr'>"
+    +"<div><div class='type'>"+(p.category==="tenant"?"路面貸テナント":"売買物件")+"</div>"
+    +"<div class='name'>"+p.name+"</div>"
+    +(p.station?"<div class='sta'>"+p.station+" 徒歩"+(p.walk||"")+"分</div>":"")
+    +"</div>"
+    +"<div class='pr'><div class='lbl'>賃料（税別）</div>"
+    +"<div class='val'>"+Number(p.rent||0).toLocaleString()+" <span style='font-size:15px;'>円</span></div>"
+    +"<div class='tax'>月額・税別</div></div>"
+    +"</div>"
+    +"<div class='appeal'>★ "+(p.memo&&p.memo.length<30?p.memo:p.name)+" ★</div>"
+    +"<div class='body'>"
+    +"<div class='col-l'>"
+    +"<div class='sec'>■ 物件概要</div>"
+    +"<table><tbody>"+rows+"</tbody></table>"
+    +"<div class='biz'><strong>対応業種：</strong>"+bizStr+"</div>"
+    +featHtml+memoHtml
+    +"<div class='fee'>【客付会社様】手数料：賃料１ヶ月分＋税</div>"
+    +"</div>"
+    +"<div class='col-r'>"
+    +"<div class='sec'>■ 周辺地図・現地</div>"
+    +"<div class='map-wrap'>"
+    +"<iframe src='"+mapUrl+"' allowfullscreen loading='lazy'></iframe>"
+    +"</div>"
+    +"</div>"
+    +"</div>"
+    +"<div class='footer'>"
+    +"<div style='font-size:9px;color:#666;line-height:1.7;'>情報公開日："+dateStr+"<br>取引態様："+(p.torihiki||"媒介")+"</div>"
+    +"<div style='text-align:center;'><div class='co'>"+companyName+"</div>"
+    +"<div style='font-size:10px;'>TEL "+staffTel+"　担当: "+staffName+"</div>"
+    +(staffEmail?"<div style='font-size:9px;color:#666;'>"+staffEmail+"</div>":"")
+    +"</div>"
+    +"<div style='text-align:right;font-size:10px;color:#666;'>担当<br>"
+    +"<span style='font-size:14px;font-weight:800;color:#1A1F2E;'>"+staffName+"</span></div>"
+    +"</div>"
+    +"<div class='disc'>※本資料の内容は情報提供を目的としたものです。詳細は担当者にお問い合わせください。</div>"
+    +"</body></html>";
+
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var win=window.open(url,"_blank");
+  if(win){
+    win.onload=function(){/* 印刷バーのボタンで手動印刷 */};
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    toast("📄 PDFプレビューを開きました。印刷→PDFで保存できます。");
+  }else{
+    var a=document.createElement("a");
+    a.href=url;a.download=p.name+"_物件資料.html";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},2000);
+    toast("📄 ダウンロードしました。ブラウザで開いて印刷→PDFで保存できます。");
+  }
+}
+
+
+// ══════════════════════════════════════════
+// MAP
+// ══════════════════════════════════════════
+// 物件資料ページ用
+let sheetFilter="all";
+
+function setSheetFilter(f,btn){
+  sheetFilter=f;
+  document.querySelectorAll(".sheet-filter-btn").forEach(b=>{
+    b.style.background="#fff";b.style.color="var(--ink2)";b.style.borderColor="var(--border)";
+  });
+  if(btn){btn.style.background="var(--accent)";btn.style.color="#fff";btn.style.borderColor="var(--accent)";}
+  renderPropSheetList();
+}
+
+function renderPropSheetPage(){
+  renderPropSheetList();
+}
+
+function renderPropSheetList(){
+  const q=(document.getElementById("sheet-search")?.value||"").toLowerCase();
+  const list=props.filter(p=>{
+    const matchF=sheetFilter==="all"||(sheetFilter==="tenant"&&p.category==="tenant")||(sheetFilter==="sale"&&p.category==="sale")||(sheetFilter==="vacant"&&p.status==="vacant");
+    const matchQ=!q||p.name.toLowerCase().includes(q)||(p.addr||"").toLowerCase().includes(q)||(p.owner||"").toLowerCase().includes(q);
+    return matchF&&matchQ;
+  });
+  const el=document.getElementById("sheet-prop-list");
+  if(!el)return;
+  if(list.length===0){
+    el.innerHTML='<div style="text-align:center;padding:24px;color:var(--ink3);font-size:12px;">物件が見つかりません</div>';
+    return;
+  }
+  const stColors={vacant:"#D1FAE5",nego:"#FEF3C7",done:"#E5E7EB",private:"#F3F4F6"};
+  const stLabels={vacant:"空室",nego:"商談中",done:"成約済み",private:"非公開"};
+  el.innerHTML=list.map(p=>`
+    <div class="sheet-prop-card" data-id="${p.id}" onclick="viewPropSheet(${p.id})"
+      style="background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .15s;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <div style="font-size:13px;font-weight:800;color:var(--ink);line-height:1.3;">${p.name}</div>
+        <span style="flex-shrink:0;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:${stColors[p.status]||"#F3F4F6"};color:var(--ink2);">${stLabels[p.status]||p.status||"−"}</span>
+      </div>
+      <div style="font-size:11px;color:var(--ink3);margin-bottom:6px;">📍 ${p.addr||"住所未設定"}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:16px;font-weight:900;color:var(--orange);">${Number(p.rent||0).toLocaleString()}<span style="font-size:10px;font-weight:400;color:var(--ink3);">円/月</span></div>
+        <div style="font-size:11px;color:var(--ink3);">${p.area||"−"}㎡ · ${p.tsubo||"−"}坪</div>
+      </div>
+      ${p.station?`<div style="font-size:10px;color:var(--ink3);margin-top:4px;">🚉 ${p.station} 徒歩${p.walk||"?"}分</div>`:""}
+    </div>`).join("");
+}
+
+function renderMap(){renderPropSheetPage();}
+function selectMapProp(id){viewPropSheet(id);}
+function highlightMapProp(id){viewPropSheet(id);}
+
+// ══════════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════════
+let custFilter="all";
+function setCustFilter(f,btn){
+  custFilter=f;
+  document.querySelectorAll(".cust-filter-btn").forEach(b=>{
+    b.style.background="#fff";
+    b.style.color="var(--ink2)";
+    b.style.borderColor="var(--border)";
+  });
+  if(btn){
+    btn.style.background="var(--accent)";
+    btn.style.color="#fff";
+    btn.style.borderColor="var(--accent)";
+  }
+  renderCusts();
+}
+function matchScore(prop,cust){
+  let score=0;
+  if(prop.category===cust.category)score+=30;
+  if(prop.rent&&cust.rentMax&&prop.rent<=cust.rentMax)score+=20;
+  if(prop.area&&cust.areaMin&&cust.areaMax&&prop.area>=cust.areaMin&&prop.area<=cust.areaMax)score+=20;
+  if(prop.status==="vacant")score+=10;
+  return score;
+}
+function clearCustSearch(){
+  const el=document.getElementById("cust-search-input");
+  if(el)el.value="";
+  renderCusts();
+}
+function renderCusts(){
+  const q=(document.getElementById("cust-search-input")?.value||"").trim();
+  const searchType=document.getElementById("cust-search-type")?.value||"all";
+
+  // ステータスフィルター
+  let list=custs.filter(c=>{
+    if(custFilter==="tenant")return c.category==="tenant";
+    if(custFilter==="sale")return c.category==="sale";
+    if(custFilter==="hot")return c.urg==="h";
+    if(custFilter==="nego")return c.status==="交渉中"||c.status==="物件案内中";
+    return true;
+  });
+
+  // キーワード検索（種別に応じて）
+  if(q){
+    list=list.filter(c=>{
+      const lq=q.toLowerCase();
+      switch(searchType){
+        case "name":    return (c.name||"").toLowerCase().includes(lq);
+        case "company": return (c.name||"").toLowerCase().includes(lq)||(c.memo||"").toLowerCase().includes(lq);
+        case "tel":     return (c.tel||"").includes(q);
+        case "email":   return (c.email||"").toLowerCase().includes(lq);
+        case "area":    return (c.area||"").toLowerCase().includes(lq);
+        case "memo":    return (c.memo||"").toLowerCase().includes(lq);
+        default:        return (c.name||"").toLowerCase().includes(lq)
+                            ||(c.tel||"").includes(q)
+                            ||(c.email||"").toLowerCase().includes(lq)
+                            ||(c.area||"").toLowerCase().includes(lq)
+                            ||(c.memo||"").toLowerCase().includes(lq);
+      }
+    });
+    // 検索ヒントを表示
+    const hint=document.getElementById("cust-search-hint");
+    const hintText=document.getElementById("cust-search-hint-text");
+    const typeLabel={all:"すべての項目",name:"顧客名",company:"会社名",tel:"電話番号",email:"メール",area:"エリア",memo:"メモ"}[searchType]||"";
+    if(hint){hint.style.display="";}
+    if(hintText){hintText.textContent=`「${typeLabel}」で「${q}」を検索中 → ${list.length}件ヒット`;}
+  }else{
+    const hint=document.getElementById("cust-search-hint");
+    if(hint)hint.style.display="none";
+  }
+
+  // 件数表示更新
+  const countEl=document.getElementById("cust-count-display");
+  if(countEl)countEl.textContent=list.length;
+
+  const urgLabel={h:"🔴 急ぎ",m:"🟠 通常",l:"🟢 余裕"};
+  const urgBadge={h:"badge-red",m:"badge-orange",l:"badge-green"};
+  document.getElementById("cust-tbody").innerHTML=list.map(c=>{
+    const mc=props.filter(p=>matchScore(p,c)>0).length;
+    return`<tr>
+      <td class="td-name">${c.name}</td>
+      <td>${c.tel||"−"}</td>
+      <td><span class="badge ${c.category==="tenant"?"badge-blue":"badge-orange"}">${c.category==="tenant"?"テナント":"売買"}</span></td>
+      <td>${c.area||"−"}</td>
+      <td>${c.areaMin||"−"}〜${c.areaMax||"−"}㎡</td>
+      <td class="td-price">${c.rentMax?Number(c.rentMax).toLocaleString()+"円":"−"}</td>
+      <td><span class="badge ${urgBadge[c.urg]||"badge-gray"}">${urgLabel[c.urg]||"−"}</span></td>
+      <td>${c.status||"−"}</td>
+      <td><span class="badge ${mc>0?"badge-green":"badge-gray"}">${mc}件</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="matchCust(${c.id})">🎯 マッチング</button>
+        <button class="btn btn-sm btn-secondary" onclick="editCust(${c.id})">✏️ 編集</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteCust(${c.id})">削除</button>
+      </td>
+    </tr>`;}).join("")||'<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--ink3);">顧客がいません</td></tr>';
+}
+function saveCust(){
+  const name=document.getElementById("cn-name").value.trim();
+  if(!name){toast("⚠️ 顧客名を入力してください");return;}
+  const biz=[...document.querySelectorAll("#cn-biz .chip.sel")].map(b=>b.dataset.v);
+  const must=[...document.querySelectorAll("#cn-must .chip.sel")].map(b=>b.dataset.v);
+  custs.push({id:Date.now(),name,tel:document.getElementById("cn-tel").value.trim(),email:document.getElementById("cn-email").value.trim(),urg:document.getElementById("cn-urg").value,category:document.getElementById("cn-category").value,status:document.getElementById("cn-status").value,area:document.getElementById("cn-area").value.trim(),areaMin:parseInt(document.getElementById("cn-area-min").value)||0,areaMax:parseInt(document.getElementById("cn-area-max").value)||0,tsubo:parseInt(document.getElementById("cn-tsubo").value)||0,parking:parseInt(document.getElementById("cn-parking").value)||0,rentMax:parseInt(document.getElementById("cn-rent-max").value)||0,tankaMax:parseInt(document.getElementById("cn-tanka-max").value)||0,biz,must,memo:document.getElementById("cn-memo").value.trim()});
+  saveDB("re_pc_custs",custs);toast("✅ 顧客を登録しました");showPage("custs");
+}
+function deleteCust(id){if(!confirm("削除しますか？"))return;custs=custs.filter(c=>c.id!==id);saveDB("re_pc_custs",custs);renderCusts();toast("🗑️ 削除しました");}
+function matchCust(id){showPage("matching");setTimeout(()=>selectMatchCust(id),100);}
+
+// ══════════════════════════════════════════
+// MATCHING
+// ══════════════════════════════════════════
+function renderMatching(){
+  const el=document.getElementById("matching-cust-list");
+  el.innerHTML=custs.map(c=>{
+    const mc=props.filter(p=>matchScore(p,c)>0).length;
+    return`<div onclick="selectMatchCust(${c.id})" style="padding:12px;border-radius:8px;cursor:pointer;border:1px solid var(--border);margin-bottom:8px;" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background=''">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:13px;font-weight:700;">${c.name}</div>
+          <div style="font-size:11px;color:var(--ink3);">${c.area||"エリア未設定"} / ${c.rentMax?Number(c.rentMax).toLocaleString()+"円以内":"予算未設定"}</div>
+        </div>
+        <span class="badge ${mc>0?"badge-green":"badge-gray"}">${mc}件マッチ</span>
+      </div>
+    </div>`;}).join("")||'<div style="color:var(--ink3);padding:20px;text-align:center;">顧客がいません</div>';
+}
+function selectMatchCust(id){
+  const c=custs.find(x=>x.id===id);if(!c)return;
+  const matched=props.filter(p=>matchScore(p,c)>0).sort((a,b)=>matchScore(b,c)-matchScore(a,c));
+  const el=document.getElementById("matching-prop-list");
+  if(matched.length===0){el.innerHTML='<div style="color:var(--ink3);padding:20px;text-align:center;">マッチする物件がありません</div>';return;}
+  el.innerHTML=`<div style="font-size:12px;font-weight:700;color:var(--ink3);margin-bottom:10px;">「${c.name}」様へのマッチング結果 ${matched.length}件</div>`+
+    matched.map(p=>`
+      <div style="padding:12px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <div style="font-size:13px;font-weight:700;">${p.name}</div>
+          <div style="font-size:14px;font-weight:800;color:var(--orange);">${fmtMoney(p.rent)}</div>
+        </div>
+        <div style="font-size:11px;color:var(--ink3);margin-bottom:8px;">${p.addr} / ${p.area}㎡（${p.tsubo}坪）</div>
+        <button class="btn btn-sm btn-primary" onclick="viewPropSheet(${p.id})">📄 資料を見る</button>
+      </div>`).join("");
+}
+
+// ══════════════════════════════════════════
+// AI
+// ══════════════════════════════════════════
+function initAiDoc(){
+  const sel=document.getElementById("ai-doc-prop");
+  sel.innerHTML='<option value="">-- 物件を選択 --</option>'+props.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+}
+function fillDocFromProp(id){
+  const p=props.find(x=>x.id==id);if(!p)return;
+  document.getElementById("ai-d-name").value=p.name;
+  document.getElementById("ai-d-addr").value=p.addr;
+  document.getElementById("ai-d-rent").value=Number(p.rent).toLocaleString()+"円（税別）";
+  document.getElementById("ai-d-area").value=p.area+"㎡（"+p.tsubo+"坪）";
+  document.getElementById("ai-d-station").value=p.station+(p.walk?" 徒歩"+p.walk+"分":"");
+  document.getElementById("ai-d-built").value=p.structure+" "+p.built;
+  document.getElementById("ai-d-note").value=p.memo||"";
+  const addr=p.addr?encodeURIComponent(p.addr):"";
+  if(addr){document.getElementById("ai-map-card").style.display="block";document.getElementById("ai-map-frame").src="https://maps.google.com/maps?q="+addr+"&output=embed&z=16";}
+}
+async function generateDocAI(){
+  const name=document.getElementById("ai-d-name").value.trim()||"物件名未入力";
+  const addr=document.getElementById("ai-d-addr").value.trim();
+  const rent=document.getElementById("ai-d-rent").value.trim();
+  const area=document.getElementById("ai-d-area").value.trim();
+  const station=document.getElementById("ai-d-station").value.trim();
+  const built=document.getElementById("ai-d-built").value.trim();
+  const note=document.getElementById("ai-d-note").value.trim();
+  const out=document.getElementById("ai-doc-output");
+  if(!cfg.apiKey||!cfg.apiKey.startsWith("sk-ant-")){
+    out.value="【物件資料】\n\n■ 物件名\n"+name+"\n\n■ 所在地\n"+addr+"\n\n■ 賃料\n"+rent+"\n\n■ 面積\n"+area+"\n\n■ 交通\n"+station+"\n\n■ 建物\n"+built+"\n\n■ 特記事項\n"+(note||"−")+"\n\n※ APIキーを設定するとAIが魅力的な資料文を自動生成します。";
+    if(addr){document.getElementById("ai-map-card").style.display="block";document.getElementById("ai-map-frame").src="https://maps.google.com/maps?q="+encodeURIComponent(addr)+"&output=embed&z=16";}
+    toast("💡 APIキーを設定するとAI生成できます");return;
+  }
+  out.value="生成中...";
+  try{
+    const prompt="不動産テナント物件の営業資料を作成してください。\n物件名:"+name+"\n所在地:"+addr+"\n賃料:"+rent+"\n面積:"+area+"\n交通:"+station+"\n構造:"+built+"\n特記:"+note+"\n\n送られてきたPDF物件資料のような形式（路面貸テナント、物件概要表、アピールポイント）で、プロの不動産営業として魅力的に記載してください。";
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":cfg.apiKey,"anthropic-version":"2023-06-01"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1500,messages:[{role:"user",content:prompt}]})});
+    const data=await res.json();
+    out.value=data.content?.[0]?.text||"生成に失敗しました";
+    if(addr){document.getElementById("ai-map-card").style.display="block";document.getElementById("ai-map-frame").src="https://maps.google.com/maps?q="+encodeURIComponent(addr)+"&output=embed&z=16";}
+  }catch(e){out.value="❌ エラーが発生しました: "+e.message;}
+}
+function copyAIDoc(){const t=document.getElementById("ai-doc-output").value;navigator.clipboard.writeText(t).then(()=>toast("📋 コピーしました")).catch(()=>toast("❌ コピーできませんでした"));}
+function downloadAIDoc(){const t=document.getElementById("ai-doc-output").value;const n=document.getElementById("ai-d-name").value||"物件資料";const b=new Blob([t],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n+".txt";a.click();URL.revokeObjectURL(a.href);}
+
+async function generateContractAI(){
+  const owner  = document.getElementById("ct-owner")?.value?.trim() || "　　　　　　　　";
+  const tenant = document.getElementById("ct-tenant")?.value?.trim() || "　　　　　　　　";
+  const prop   = document.getElementById("ct-prop")?.value?.trim() || "";
+  const addr   = document.getElementById("ct-addr")?.value?.trim() || "";
+  const rent   = document.getElementById("ct-rent")?.value || "";
+  const hosho  = document.getElementById("ct-hosho")?.value || "3";
+  const start  = document.getElementById("ct-start")?.value || "";
+  const ctype  = document.getElementById("ct-ctype")?.value || "普通賃貸借（2年・自動更新）";
+  const specials=[...document.querySelectorAll("#ct-specials .chip.sel")].map(b=>b.dataset.v).join("、");
+  const note   = document.getElementById("ct-note")?.value?.trim() || "";
+  const out    = document.getElementById("ct-output");
+  const startDateFmt = start ? start.replace(/-/g,"年").replace(/-/g,"月")+"日" : "　　　年　　　月　　　日";
+
+  // テンプレートに情報を流し込む（既存書式を維持）
+  const draft = [
+    "事業用賃貸借契約書（店舗）",
+    "",
+    "　貸主　"+owner+"（以下「甲」という。）と借主　"+tenant+"（以下「乙」という。）は、以下の内容で頭書に表示する不動産に関する賃貸借契約を締結した。",
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(１)　目的物件の表示",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "建物名称　："+prop,
+    "所在地　　："+addr,
+    "構造　　　：（登録情報より）",
+    "面積　　　：　　　㎡",
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(２)　事業内容",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "事業内容　："+( specials.includes("業種制限あり")?"業種制限あり（詳細は特約参照）":"業種相談"),
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(３)　契約期間",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "契約開始　："+startDateFmt,
+    "契約終了　：（契約種別に基づく）",
+    "引渡時期　："+startDateFmt,
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(４)　賃料等",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "賃料　　　：月額 "+Number(rent||0).toLocaleString()+" 円（別途消費税）",
+    "管理・共益費：月額 　　　　 円（別途消費税）",
+    "保証金　　："+Number(rent||0).toLocaleString()+" 円 × "+hosho+" ヶ月分 ＝ "+Number((rent||0)*Number(hosho||3)).toLocaleString()+" 円",
+    "償却　　　：（特約参照）",
+    "支払時期　：翌月分を毎月末日まで",
+    "支払方法　：振込（振込手数料は借主負担）",
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(５)　借主緊急連絡先",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "氏名　：",
+    "TEL　　：",
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(６)　貸主及び管理業者",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "貸主氏名　："+owner,
+    "住所　　　：",
+    "管理業者　：　　　　　　",
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(８)　更新に関する事項",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "契約種別　："+ctype,
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "頭書(９)　特約事項",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    specials ? specials.split("、").map(function(s,i){return "（"+(i+1)+"）"+s;}).join("\n") : "（特約なし）",
+    note ? "\n【追記事項】\n"+note : "",
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "　本契約の締結を証するため、本契約書を３通作成し、貸主、借主、",
+    "　仲介業者が記名押印の上、各自１通を保有する。",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "",
+    "　　　　　　　　　　　　　　　　　年　　　月　　　日",
+    "",
+    "　甲・貸主　　　　　："+owner+"　　　　　㊞",
+    "　乙・借主　　　　　："+tenant+"　　　　　㊞",
+    "　丙・連帯保証人　　：　　　　　　　　　　㊞",
+    "",
+    "　宅地建物取引業者　：",
+    "　宅地建物取引士　　：",
+    "",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "【以下、契約条項】",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "（契約の締結）",
+    "第１条　甲は乙に対し、頭書(１)に記載する物件（以下「本物件」という。）を",
+    "　　　　頭書(３)に定める契約期間中、頭書(２)の事業の用に供するために賃貸し、",
+    "　　　　乙はこれを賃借する。",
+    "",
+    "（賃料等の支払い）",
+    "第２条　乙は、頭書(４)に記載する賃料及び管理・共益費（以下「賃料等」という。）を",
+    "　　　　頭書(４)に記載する時期及び方法により甲に支払わなければならない。",
+    "",
+    "（禁止事項・制限事項）",
+    "第８条　乙は、甲の書面による承諾を得ることなく、次の各号に掲げる行為をしてはならない。",
+    "　　　一　本物件の全部または一部を第三者に転貸すること",
+    "　　　二　賃借権を譲渡すること",
+    "　　　三　本物件の増改築・模様替え等の工事をすること",
+    "",
+    "（原状回復）",
+    "第17条　本物件の明渡し時において、乙は、通常の使用に伴い生じた損耗及び経年劣化を",
+    "　　　　除き、本物件を原状回復しなければならない。",
+    "２　乙は、造作買取請求権及び有益費償還請求権を放棄するものとする。",
+    "",
+    "（合意管轄）",
+    "第25条　本契約に起因する紛争については、本物件の所在地を管轄する",
+    "　　　　地方（簡易）裁判所を第１審管轄裁判所とする。",
+    "",
+    "※本ドラフトは事業用賃貸借契約書（店舗）の書式に基づいて生成されました。",
+    "　正式契約前に宅地建物取引士・司法書士による確認が必要です。",
+  ].join("\n");
+
+  // APIキーがあればAIで内容を充実させる
+  if(cfg.apiKey && cfg.apiKey.startsWith("sk-ant-")){
+    if(out) out.value = "AIで内容を充実させています...";
+    try{
+      const prompt = "以下の事業用賃貸借契約書ドラフトをベースに、内容を専門家として適切に補完・充実させてください。"
+        +"書式・構造は維持したまま、空欄や（特約参照）などの部分を適切な内容に補完してください。\n\n"
+        +draft
+        +"\n\n補完のポイント：\n"
+        +"・特約事項（"+specials+"）を具体的な条文にしてください\n"
+        +"・追記事項がある場合は適切に条文化してください\n"
+        +"・全体として整合性のある契約書になるようにしてください\n"
+        +"・末尾の注記は必ず残してください";
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","x-api-key":cfg.apiKey,"anthropic-version":"2023-06-01"},
+        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:3000,messages:[{role:"user",content:prompt}]})
+      });
+      const data=await res.json();
+      if(out) out.value = data.content?.[0]?.text || draft;
+    }catch(e){
+      if(out) out.value = draft;
+      toast("⚠️ AI補完に失敗。テンプレートドラフトを表示しています。");
+    }
+  } else {
+    if(out) out.value = draft;
+    toast("💡 テンプレートドラフトを生成しました。APIキー設定でAIが内容を補完します。");
+  }
+}
+
+function copyContract(){const t=document.getElementById("ct-output").value;navigator.clipboard.writeText(t).then(()=>toast("📋 コピーしました")).catch(()=>toast("❌ コピーできませんでした"));}
+function downloadContract(){const t=document.getElementById("ct-output").value;const b=new Blob([t],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="契約書ドラフト.txt";a.click();URL.revokeObjectURL(a.href);}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+function loadSettings(){
+  document.getElementById("s-name").value=cfg.name||"";
+  document.getElementById("s-role").value=cfg.role||"";
+  document.getElementById("s-company").value=cfg.company||"";
+  document.getElementById("s-tel").value=cfg.tel||"";
+  document.getElementById("s-email").value=cfg.email||"";
+  document.getElementById("s-apikey").value=cfg.apiKey||"";
+  document.getElementById("s-gas").value=cfg.gasUrl||"";
+  checkApiKey();
+}
+function saveSettings(){
+  cfg.name=document.getElementById("s-name").value.trim();
+  cfg.role=document.getElementById("s-role").value.trim();
+  cfg.company=document.getElementById("s-company").value.trim();
+  cfg.tel=document.getElementById("s-tel").value.trim();
+  cfg.email=document.getElementById("s-email").value.trim();
+  cfg.apiKey=document.getElementById("s-apikey").value.trim();
+  cfg.gasUrl=document.getElementById("s-gas").value.trim();
+  saveCfg();
+  document.getElementById("sb-user-name").textContent=cfg.name||"担当者";
+  document.getElementById("sb-avatar").textContent=cfg.name?cfg.name[0]:"?";
+  toast("✅ 設定を保存しました");
+}
+function checkApiKey(){
+  const key=document.getElementById("s-apikey")?.value||"";
+  const el=document.getElementById("apikey-status");if(!el)return;
+  if(key.startsWith("sk-ant-")){el.style.display="block";el.style.background="var(--green2)";el.style.color="var(--green)";el.textContent="✅ APIキーが設定されています";}
+  else if(key.length>0){el.style.display="block";el.style.background="var(--orange2)";el.style.color="var(--orange)";el.textContent="⚠️ sk-ant- で始まるキーを確認してください";}
+  else{el.style.display="none";}
+}
+function globalSearch(q){if(!q)return;const pMatches=props.filter(p=>p.name.includes(q)||p.addr.includes(q));const cMatches=custs.filter(c=>c.name.includes(q)||c.tel?.includes(q));toast(`物件 ${pMatches.length}件、顧客 ${cMatches.length}件 見つかりました`);}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("sb-user-name").textContent=cfg.name||"担当者";
+  document.getElementById("sb-avatar").textContent=cfg.name?cfg.name[0]:"?";
+  renderDashboard();
+  document.getElementById("todo-modal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeTodoModal();});
+});
+</script>
+</body>
+</html>
